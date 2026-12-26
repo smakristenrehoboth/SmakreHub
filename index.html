@@ -422,7 +422,19 @@
                         <form onsubmit="handleTeacherLogin(event)" class="space-y-3.5">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">ID Guru</label>
-                                <input id="teacher-id-input" type="text" required placeholder="Masukkan ID Guru" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <div class="flex gap-2">
+                                    <input id="teacher-id-input" type="text" required placeholder="Masukkan ID Guru atau scan..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <button type="button" onclick="toggleAuthScanner('teacher')" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shrink-0 transition flex items-center gap-1.5" title="Scan Barcode/QR ID Guru">
+                                        <i class="fa-solid fa-qrcode"></i> <span class="hidden sm:inline">Scan</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="teacher-scanner-wrapper" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-900 p-2 space-y-2">
+                                <div class="flex items-center justify-between px-1">
+                                    <span class="text-[11px] font-semibold text-white"><i class="fa-solid fa-camera text-emerald-400 mr-1"></i> Arahkan ke Barcode/QR ID Guru</span>
+                                    <button type="button" onclick="stopAuthScanner('teacher')" class="text-[11px] text-rose-400 hover:text-rose-300 font-semibold">Tutup</button>
+                                </div>
+                                <div id="teacher-qr-reader" class="w-full rounded-lg overflow-hidden bg-black"></div>
                             </div>
                             <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
                                 Masuk Portal Guru
@@ -886,7 +898,19 @@
                         <form onsubmit="handleExamLogin(event)" class="space-y-3.5">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">ID Siswa</label>
-                                <input id="exam-student-id" type="text" required placeholder="Masukkan ID Siswa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <div class="flex gap-2">
+                                    <input id="exam-student-id" type="text" required placeholder="Masukkan ID Siswa atau scan..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <button type="button" onclick="toggleAuthScanner('exam')" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shrink-0 transition flex items-center gap-1.5" title="Scan Barcode/QR ID Siswa">
+                                        <i class="fa-solid fa-qrcode"></i> <span class="hidden sm:inline">Scan</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="exam-scanner-wrapper" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-900 p-2 space-y-2">
+                                <div class="flex items-center justify-between px-1">
+                                    <span class="text-[11px] font-semibold text-white"><i class="fa-solid fa-camera text-emerald-400 mr-1"></i> Arahkan ke Barcode/QR ID Siswa</span>
+                                    <button type="button" onclick="stopAuthScanner('exam')" class="text-[11px] text-rose-400 hover:text-rose-300 font-semibold">Tutup</button>
+                                </div>
+                                <div id="exam-qr-reader" class="w-full rounded-lg overflow-hidden bg-black"></div>
                             </div>
                             <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
                                 Masuk Ruang Ujian
@@ -957,170 +981,91 @@
         let html5QrScanner = null;
         let lastScanCode = '';
         let lastScanTime = 0;
+        let authScanners = { teacher: null, exam: null };
+        let authScanBusy = { teacher: false, exam: false };
+        let loginQrScanners = { teacher: null, exam: null };
 
-        // Ubah link Google Drive (view/open/uc) menjadi link thumbnail langsung agar bisa tampil di <img>
+        function saveLocal() {
+            try {
+                localStorage.setItem('smartschool_db', JSON.stringify(db));
+            } catch (err) {
+                console.warn('Gagal menyimpan data lokal:', err);
+            }
+        }
+
         function normalizeImageUrl(url) {
             const raw = String(url || '').trim();
             if (!raw) return '';
             if (raw.startsWith('data:')) return raw;
-            const driveMatch = raw.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=)([a-zA-Z0-9_-]+)/);
-            if (driveMatch && driveMatch[1]) {
-                return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w1000`;
+            // Konversi link Google Drive (file/d/ID/view atau open?id=ID) menjadi link thumbnail langsung
+            const driveFileMatch = raw.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
+            if (driveFileMatch && driveFileMatch[1]) {
+                return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w1000`;
+            }
+            const driveOpenMatch = raw.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([^&#]+)/i);
+            if (driveOpenMatch && driveOpenMatch[1]) {
+                return `https://drive.google.com/thumbnail?id=${driveOpenMatch[1]}&sz=w1000`;
             }
             return raw;
         }
 
-        function saveLocal() {
-            try { localStorage.setItem('smartschool_db', JSON.stringify(db)); } catch (e) {}
+        function stopAuthScanner(mode) {
+            const wrapper = document.getElementById(mode === 'teacher' ? 'teacher-scanner-wrapper' : 'exam-scanner-wrapper');
+            if (wrapper) wrapper.classList.add('hidden');
+            const scanner = authScanners[mode];
+            if (scanner) {
+                scanner.stop().then(() => scanner.clear()).catch(() => {});
+            }
+            authScanBusy[mode] = false;
         }
 
-        function getHomeroomStudents() {
-            const hr = String(currentUser?.homeroom || '').trim().toLowerCase();
-            if (!hr) return [];
-            return (db.students || []).filter(s => String(s.className || '').trim().toLowerCase() === hr);
-        }
+        function toggleAuthScanner(mode) {
+            const wrapperId = mode === 'teacher' ? 'teacher-scanner-wrapper' : 'exam-scanner-wrapper';
+            const readerId = mode === 'teacher' ? 'teacher-qr-reader' : 'exam-qr-reader';
+            const inputId = mode === 'teacher' ? 'teacher-id-input' : 'exam-student-id';
+            const wrapper = document.getElementById(wrapperId);
+            if (!wrapper) return;
 
-        async function handleSaveExam(e) {
-            e.preventDefault();
-            if (examBuilderQuestions.length === 0) {
-                showToast('Tambahkan minimal 1 soal terlebih dahulu.', false);
+            if (!wrapper.classList.contains('hidden')) {
+                stopAuthScanner(mode);
                 return;
             }
-            const editId = document.getElementById('edit-exam-id').value;
-            const examData = {
-                id: editId || ('e' + Date.now()),
-                title: document.getElementById('exam-title').value.trim(),
-                subject: document.getElementById('exam-subject').value,
-                classes: document.getElementById('exam-classes').value.trim(),
-                duration: Number(document.getElementById('exam-duration').value) || 60,
-                teacherId: currentUser?.id || '',
-                teacherName: currentUser?.name || 'Guru',
-                status: 'aktif',
-                questions: JSON.parse(JSON.stringify(examBuilderQuestions))
-            };
-            if (!Array.isArray(db.exams)) db.exams = [];
-            if (editId) {
-                const idx = db.exams.findIndex(x => x.id === editId);
-                if (idx !== -1) {
-                    examData.status = db.exams[idx].status || 'aktif';
-                    db.exams[idx] = examData;
-                }
-            } else {
-                db.exams.unshift(examData);
+            if (typeof Html5Qrcode === 'undefined') {
+                showToast('Library scanner kamera gagal dimuat. Pastikan koneksi internet aktif.', false);
+                return;
             }
-            saveLocal();
-            resetExamForm();
-            renderTeacherExamList();
-            renderAdminTables();
 
-            const dbPayload = {
-                id: examData.id,
-                title: examData.title,
-                subject: examData.subject,
-                classes: examData.classes,
-                duration: examData.duration,
-                teacherId: examData.teacherId,
-                teacherName: examData.teacherName,
-                status: examData.status,
-                questions: JSON.stringify(examData.questions)
-            };
+            wrapper.classList.remove('hidden');
+            authScanBusy[mode] = false;
+            if (!authScanners[mode]) {
+                authScanners[mode] = new Html5Qrcode(readerId);
+            }
 
-            if (editId) {
-                const ok = await updateRowInSheetBest('Exams', ['id', 'ID'], editId, dbPayload);
-                showToast(
-                    ok
-                        ? 'Perubahan paket ujian berhasil disimpan di aplikasi & DB!'
-                        : 'Perubahan paket ujian tersimpan lokal (gagal update ke DB).',
-                    ok
-                );
-            } else {
-                try {
-                    let res = await fetch(`${sheetBestUrl}/tabs/Exams`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(dbPayload)
-                    });
-                    if (!res.ok) {
-                        res = await fetch(`${sheetBestUrl}/tabs/exams`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(dbPayload)
-                        });
+            authScanners[mode].start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 220, height: 140 } },
+                (decodedText) => {
+                    if (authScanBusy[mode]) return;
+                    const code = String(decodedText || '').trim();
+                    if (!code) return;
+                    authScanBusy[mode] = true;
+
+                    const input = document.getElementById(inputId);
+                    if (input) input.value = code;
+                    stopAuthScanner(mode);
+
+                    const fakeEvent = { preventDefault() {} };
+                    if (mode === 'teacher') {
+                        handleTeacherLogin(fakeEvent);
+                    } else {
+                        handleExamLogin(fakeEvent);
                     }
-                    showToast(
-                        res.ok
-                            ? 'Paket ujian berhasil dipublikasikan & disimpan ke DB!'
-                            : `Paket ujian tersimpan lokal (HTTP ${res.status} saat kirim ke DB).`,
-                        res.ok
-                    );
-                } catch (err) {
-                    console.error('SheetBest Exams POST error:', err);
-                    showToast('Paket ujian tersimpan lokal (gagal terhubung ke DB).', false);
-                }
-            }
-        }
-
-        function previewMainNewsImage(src) {
-            const wrap = document.getElementById('news-main-image-preview');
-            const img = document.getElementById('news-main-image-preview-img');
-            if (!wrap || !img) return;
-            const url = normalizeImageUrl(src);
-            if (url) {
-                img.src = url;
-                wrap.classList.remove('hidden');
-            } else {
-                img.src = '';
-                wrap.classList.add('hidden');
-            }
-        }
-
-        async function handleNewsSubImagesUpload(e) {
-            const files = Array.from(e.target.files || []).slice(0, 4);
-            if (!files.length) return;
-            uploadedNewsSubImages = [];
-            const preview = document.getElementById('news-subimages-preview');
-            if (preview) preview.innerHTML = '';
-            for (let idx = 0; idx < files.length; idx++) {
-                const compressed = await compressImageToDataUrl(files[idx], 560, 0.45);
-                uploadedNewsSubImages.push(compressed);
-                if (preview) {
-                    const img = document.createElement('img');
-                    img.src = compressed;
-                    img.className = 'w-full h-14 object-cover rounded-lg border border-slate-200';
-                    img.title = `Subfoto ${idx + 1}`;
-                    preview.appendChild(img);
-                }
-            }
-            const totalLen = JSON.stringify(uploadedNewsSubImages).length;
-            if (totalLen > 45000) {
-                showToast('Total ukuran subfoto terlalu besar untuk 1 sel Google Sheet. Disarankan memakai URL Cloudinary pada kolom URL Subfoto 1–4.', false);
-            } else {
-                showToast(`${uploadedNewsSubImages.length} subfoto dikompres & siap dikirim ke DB!`);
-            }
-        }
-
-        function compressImageToDataUrl(file, maxWidth = 800, quality = 0.6) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = ev => {
-                    const image = new Image();
-                    image.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        let { width, height } = image;
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
-                        }
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(image, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    image.onerror = () => resolve(ev.target.result);
-                    image.src = ev.target.result;
-                };
-                reader.readAsDataURL(file);
+                },
+                () => {}
+            ).catch((err) => {
+                console.error('Auth scanner error:', err);
+                showToast('Tidak dapat mengakses kamera. Pastikan izin kamera diaktifkan.', false);
+                stopAuthScanner(mode);
             });
         }
 
@@ -1431,6 +1376,8 @@
         }
 
         function openSection(sectionId) {
+            stopLoginScanner('teacher');
+            stopLoginScanner('exam');
             if (sectionId === 'attendance' && (!currentUser || (currentUser.role !== 'piket' && currentUser.role !== 'admin'))) {
                 sectionId = 'attendance-auth';
             }
@@ -3362,7 +3309,10 @@
                     );
                     if (student) {
                         const sid = String(student.nisn || student.id);
+                        const barcodeInput = document.getElementById('barcode-input');
+                        if (barcodeInput) barcodeInput.value = '';
                         markAttendance(sid, 'Hadir', 'Kamera QR/Barcode');
+                        showToast(`Berhasil scan: ${student.name} langsung dicatat MASUK (Hadir)!`);
                     } else {
                         showToast(`Hasil scan "${code}" tidak ditemukan di data siswa.`, false);
                     }
@@ -3396,20 +3346,70 @@
             }
         }
 
-        function handleBarcodeAttendance(e) {
-            e.preventDefault();
-            const input = document.getElementById('barcode-input');
-            const code = String(input?.value || '').trim();
-            if (!code) return;
-            const student = db.students.find(s =>
-                String(s.id || '').trim().toLowerCase() === code.toLowerCase() ||
-                String(s.nisn || '').trim().toLowerCase() === code.toLowerCase()
-            );
-            if (student) {
-                markAttendance(student.nisn || student.id, 'Hadir', 'Barcode/ID');
-                input.value = '';
+        // ================= SCANNER BARCODE / QR UNTUK LOGIN GURU & EXAM =================
+        function toggleLoginScanner(type) {
+            const wrapper = document.getElementById(`${type}-scanner-wrapper`);
+            if (wrapper && wrapper.classList.contains('hidden')) {
+                startLoginScanner(type);
             } else {
-                showToast(`Siswa dengan ID "${code}" tidak ditemukan.`, false);
+                stopLoginScanner(type);
+            }
+        }
+
+        function startLoginScanner(type) {
+            const wrapper = document.getElementById(`${type}-scanner-wrapper`);
+            const btn = document.getElementById(`btn-scan-${type}`);
+            const readerId = `${type}-qr-reader`;
+            const inputId = type === 'teacher' ? 'teacher-id-input' : 'exam-student-id';
+
+            if (typeof Html5Qrcode === 'undefined') {
+                showToast('Library scanner kamera gagal dimuat. Pastikan koneksi internet aktif.', false);
+                return;
+            }
+
+            if (wrapper) wrapper.classList.remove('hidden');
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-stop"></i> <span class="hidden sm:inline">Stop</span>`;
+
+            if (!loginQrScanners[type]) {
+                loginQrScanners[type] = new Html5Qrcode(readerId);
+            }
+
+            loginQrScanners[type].start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 220, height: 140 } },
+                (decodedText) => {
+                    const code = String(decodedText || '').trim();
+                    if (!code) return;
+                    const inp = document.getElementById(inputId);
+                    if (inp) inp.value = code;
+                    stopLoginScanner(type);
+
+                    // Otomatis jalankan login setelah barcode/QR terbaca
+                    const fakeEvent = { preventDefault: () => {} };
+                    if (type === 'teacher') {
+                        handleTeacherLogin(fakeEvent);
+                    } else {
+                        handleExamLogin(fakeEvent);
+                    }
+                },
+                () => {}
+            ).catch((err) => {
+                console.error(`Kamera login ${type} error:`, err);
+                showToast('Tidak dapat mengakses kamera. Pastikan izin kamera diaktifkan.', false);
+                stopLoginScanner(type);
+            });
+        }
+
+        function stopLoginScanner(type) {
+            const wrapper = document.getElementById(`${type}-scanner-wrapper`);
+            const btn = document.getElementById(`btn-scan-${type}`);
+            if (wrapper) wrapper.classList.add('hidden');
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-qrcode"></i> <span class="hidden sm:inline">Scan</span>`;
+            const scanner = loginQrScanners[type];
+            if (scanner) {
+                scanner.stop().then(() => {
+                    scanner.clear();
+                }).catch(() => {});
             }
         }
 
