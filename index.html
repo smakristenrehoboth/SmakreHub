@@ -16,6 +16,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
         .fade-in {
@@ -534,6 +536,29 @@
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-bold text-slate-700">Daftar Butir Soal</span>
                                     <span id="exam-total-points" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">Total Bobot: 0 poin</span>
+                                </div>
+                                <!-- Panel Impor Soal dari Excel / Word & Download Template -->
+                                <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <span class="text-[11px] font-bold text-emerald-800">
+                                            <i class="fa-solid fa-file-import mr-1"></i>Impor Soal dari Excel / Word
+                                        </span>
+                                        <div class="flex flex-wrap gap-1.5">
+                                            <button type="button" onclick="downloadExamExcelTemplate()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-600 hover:text-white border border-emerald-300 text-emerald-700 text-[10px] font-semibold transition">
+                                                <i class="fa-solid fa-file-excel mr-1"></i>Template Excel
+                                            </button>
+                                            <button type="button" onclick="downloadExamWordTemplate()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-600 hover:text-white border border-blue-300 text-blue-700 text-[10px] font-semibold transition">
+                                                <i class="fa-solid fa-file-word mr-1"></i>Template Word
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <label class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer transition">
+                                            <i class="fa-solid fa-upload mr-1"></i>Pilih File (.xlsx / .csv / .docx)
+                                            <input id="exam-import-file" type="file" accept=".xlsx,.xls,.csv,.docx" class="hidden" onchange="handleImportExamFile(event)">
+                                        </label>
+                                        <span class="text-[10px] text-slate-600">Soal yang diimpor akan otomatis ditambahkan ke daftar butir soal di bawah.</span>
+                                    </div>
                                 </div>
                                 <div id="exam-questions-builder" class="space-y-3"></div>
                                 <!-- Tombol Tambah Butir Soal di bagian bawah agar mudah menambah soal berikutnya -->
@@ -2386,6 +2411,206 @@
             reader.readAsDataURL(file);
         }
 
+        // ================= IMPOR SOAL (EXCEL / WORD) & DOWNLOAD TEMPLATE =================
+        function downloadExamExcelTemplate() {
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum siap. Pastikan koneksi internet aktif.', false);
+                return;
+            }
+            const rows = [
+                ['tipe', 'bobot', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci', 'pasangan_kiri'],
+                ['pg', 10, 'Ibu kota Provinsi Maluku adalah...', 'Ambon', 'Tual', 'Masohi', 'Dobo', 'A', ''],
+                ['pg', 10, 'Hasil dari 12 x 8 adalah...', '84', '92', '96', '104', 'C', ''],
+                ['essay', 20, 'Jelaskan secara singkat pengertian ekosistem!', '', '', '', '', 'Hubungan timbal balik antara makhluk hidup dan lingkungannya', ''],
+                ['match', 15, 'Cocokkan nama pahlawan dengan asalnya', '', '', '', '', 'Maluku', 'Pattimura']
+            ];
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            ws['!cols'] = [
+                { wch: 10 }, { wch: 8 }, { wch: 45 }, { wch: 18 }, { wch: 18 },
+                { wch: 18 }, { wch: 18 }, { wch: 30 }, { wch: 20 }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Template_Soal');
+            XLSX.writeFile(wb, 'Template_Soal_SmakreHub.xlsx');
+            showToast('Template Excel berhasil diunduh!');
+        }
+
+        function downloadExamWordTemplate() {
+            const htmlContent = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+                <head><meta charset="utf-8"><title>Template Soal SmakreHub</title></head>
+                <body style="font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.5;">
+                    <h2 style="color:#4f46e5;">TEMPLATE SOAL UJIAN SMAKREHUB</h2>
+                    <p style="font-size:10pt; color:#475569;">
+                        <strong>Petunjuk:</strong> Gunakan format <code>TIPE:</code> (PG / ESSAY / MATCH), <code>BOBOT:</code>, <code>SOAL:</code>, opsi <code>A.</code>–<code>D.</code> (khusus PG), <code>KIRI:</code> (khusus MATCH), dan <code>KUNCI:</code>. Pisahkan setiap soal dengan baris baru atau <code>---</code>. Setelah selesai diedit, simpan file sebagai <strong>.docx</strong> (Word Document) sebelum diimpor.
+                    </p>
+                    <hr/>
+                    <p>TIPE: PG<br/>
+                    BOBOT: 10<br/>
+                    SOAL: Ibu kota Provinsi Maluku adalah...<br/>
+                    A. Ambon<br/>
+                    B. Tual<br/>
+                    C. Masohi<br/>
+                    D. Dobo<br/>
+                    KUNCI: A</p>
+                    <p>---</p>
+                    <p>TIPE: ESSAY<br/>
+                    BOBOT: 20<br/>
+                    SOAL: Jelaskan secara singkat pengertian ekosistem!<br/>
+                    KUNCI: Hubungan timbal balik antara makhluk hidup dan lingkungannya</p>
+                    <p>---</p>
+                    <p>TIPE: MATCH<br/>
+                    BOBOT: 15<br/>
+                    SOAL: Cocokkan nama pahlawan berikut dengan daerah asalnya<br/>
+                    KIRI: Pattimura<br/>
+                    KUNCI: Maluku</p>
+                </body>
+                </html>
+            `;
+            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Template_Soal_SmakreHub.doc';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Template Word diunduh! Simpan ulang sebagai .docx saat akan diimpor.');
+        }
+
+        function parseWordQuestionsText(rawText) {
+            const blocks = String(rawText || '').split(/(?:\r?\n\s*---+\s*\r?\n|\n(?=\s*TIPE\s*:))/i);
+            const imported = [];
+            blocks.forEach(block => {
+                const text = block.trim();
+                if (!text || !/SOAL\s*:/i.test(text)) return;
+                const getField = (regex) => {
+                    const m = text.match(regex);
+                    return m ? m[1].trim() : '';
+                };
+                const rawType = getField(/TIPE\s*:\s*([^\r\n]+)/i).toLowerCase();
+                let type = 'pg';
+                if (rawType.includes('essay') || rawType.includes('esay') || rawType.includes('uraian')) type = 'essay';
+                else if (rawType.includes('match') || rawType.includes('cocok')) type = 'match';
+
+                const points = Number(getField(/BOBOT\s*:\s*(\d+)/i)) || (type === 'pg' ? 10 : (type === 'essay' ? 20 : 15));
+                const questionText = getField(/SOAL\s*:\s*([^\r\n]+)/i);
+                const optA = getField(/^\s*A[.)]\s*(.+)$/im);
+                const optB = getField(/^\s*B[.)]\s*(.+)$/im);
+                const optC = getField(/^\s*C[.)]\s*(.+)$/im);
+                const optD = getField(/^\s*D[.)]\s*(.+)$/im);
+                const matchPrompt = getField(/KIRI\s*:\s*([^\r\n]+)/i);
+                let answerKey = getField(/KUNCI\s*:\s*([^\r\n]+)/i);
+                if (type === 'pg') answerKey = (answerKey.toUpperCase().match(/[ABCD]/) || ['A'])[0];
+
+                if (!questionText) return;
+                imported.push({
+                    id: 'q' + Date.now() + Math.floor(Math.random() * 10000),
+                    type,
+                    points,
+                    text: questionText,
+                    image: '',
+                    options: { A: optA, B: optB, C: optC, D: optD },
+                    answerKey,
+                    matchPrompt,
+                    matchAnswer: type === 'match' ? answerKey : ''
+                });
+            });
+            return imported;
+        }
+
+        async function handleImportExamFile(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const ext = file.name.split('.').pop().toLowerCase();
+            let imported = [];
+
+            try {
+                if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+                    if (typeof XLSX === 'undefined') {
+                        showToast('Library Excel belum dimuat. Periksa koneksi internet.', false);
+                        return;
+                    }
+                    const buffer = await file.arrayBuffer();
+                    const wb = XLSX.read(buffer, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+                    rows.forEach(r => {
+                        const getVal = (keys) => {
+                            for (const k of keys) {
+                                const found = Object.keys(r).find(rk => rk.trim().toLowerCase() === k);
+                                if (found && String(r[found]).trim() !== '') return String(r[found]).trim();
+                            }
+                            return '';
+                        };
+                        const qText = getVal(['pertanyaan', 'soal', 'question', 'text']);
+                        if (!qText) return;
+                        const rawType = getVal(['tipe', 'type', 'jenis']).toLowerCase();
+                        let type = 'pg';
+                        if (rawType.includes('essay') || rawType.includes('esay') || rawType.includes('uraian')) type = 'essay';
+                        else if (rawType.includes('match') || rawType.includes('cocok')) type = 'match';
+
+                        const points = Number(getVal(['bobot', 'poin', 'points', 'skor'])) || (type === 'pg' ? 10 : (type === 'essay' ? 20 : 15));
+                        let answerKey = getVal(['kunci', 'kunci jawaban', 'answer', 'answerkey']);
+                        if (type === 'pg') answerKey = (answerKey.toUpperCase().match(/[ABCD]/) || ['A'])[0];
+
+                        imported.push({
+                            id: 'q' + Date.now() + Math.floor(Math.random() * 10000),
+                            type,
+                            points,
+                            text: qText,
+                            image: '',
+                            options: {
+                                A: getVal(['opsi_a', 'opsi a', 'a', 'pilihan a']),
+                                B: getVal(['opsi_b', 'opsi b', 'b', 'pilihan b']),
+                                C: getVal(['opsi_c', 'opsi c', 'c', 'pilihan c']),
+                                D: getVal(['opsi_d', 'opsi d', 'd', 'pilihan d'])
+                            },
+                            answerKey,
+                            matchPrompt: getVal(['pasangan_kiri', 'kiri', 'matchprompt', 'pernyataan']),
+                            matchAnswer: type === 'match' ? answerKey : ''
+                        });
+                    });
+                } else if (ext === 'docx') {
+                    if (typeof mammoth === 'undefined') {
+                        showToast('Library Word (.docx) belum dimuat. Periksa koneksi internet.', false);
+                        return;
+                    }
+                    const buffer = await file.arrayBuffer();
+                    const result = await mammoth.extractRawText({ arrayBuffer: buffer });
+                    imported = parseWordQuestionsText(result.value);
+                } else {
+                    showToast('Format file belum didukung. Gunakan .xlsx, .xls, .csv, atau .docx.', false);
+                    return;
+                }
+
+                if (imported.length === 0) {
+                    showToast('Tidak ada soal valid yang terbaca. Pastikan format sesuai template.', false);
+                    return;
+                }
+
+                // Hapus 1 soal kosong bawaan jika belum diisi guru
+                if (
+                    examBuilderQuestions.length === 1 &&
+                    !examBuilderQuestions[0].text.trim() &&
+                    !examBuilderQuestions[0].image
+                ) {
+                    examBuilderQuestions = [];
+                }
+
+                examBuilderQuestions.push(...imported);
+                renderExamQuestionsBuilder();
+                showToast(`Berhasil mengimpor ${imported.length} soal dari "${file.name}"!`);
+            } catch (err) {
+                console.error('Import soal error:', err);
+                showToast('Gagal membaca file impor soal: ' + err.message, false);
+            } finally {
+                event.target.value = '';
+            }
+        }
+
         function renderExamQuestionsBuilder() {
             const container = document.getElementById('exam-questions-builder');
             if (!container) return;
@@ -2464,6 +2689,102 @@
             if (cancelBtn) cancelBtn.classList.add('hidden');
             examBuilderQuestions = [];
             addExamQuestion('pg');
+        }
+
+        async function handleSaveExam(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-exam-id')?.value.trim() || '';
+            const title = document.getElementById('exam-title')?.value.trim() || '';
+            const subject = document.getElementById('exam-subject')?.value.trim() || 'Umum';
+            const classes = document.getElementById('exam-classes')?.value.trim() || 'Semua Kelas';
+            const duration = Number(document.getElementById('exam-duration')?.value) || 60;
+
+            if (!title) {
+                showToast('Judul paket ujian wajib diisi.', false);
+                return;
+            }
+
+            const validQuestions = (examBuilderQuestions || []).filter(q => String(q.text || '').trim() !== '' || q.image);
+            if (validQuestions.length === 0) {
+                showToast('Tambahkan atau impor minimal 1 butir soal sebelum mempublikasikan.', false);
+                return;
+            }
+
+            const examObj = {
+                id: editId || ('EX-' + Date.now()),
+                title,
+                subject,
+                classes,
+                duration,
+                teacherName: currentUser?.name || 'Guru',
+                teacherId: currentUser?.id || '',
+                status: 'aktif',
+                questions: validQuestions
+            };
+
+            if (!Array.isArray(db.exams)) db.exams = [];
+            if (editId) {
+                const idx = db.exams.findIndex(x => x.id === editId);
+                if (idx !== -1) {
+                    examObj.status = db.exams[idx].status || 'aktif';
+                    db.exams[idx] = { ...db.exams[idx], ...examObj };
+                }
+            } else {
+                db.exams.unshift(examObj);
+            }
+
+            saveLocal();
+            resetExamForm();
+            renderTeacherExamList();
+            renderAdminTables();
+
+            // Kirim ke SheetBest DB tab Exams (jika tersedia)
+            const serializedQuestions = JSON.stringify(examObj.questions);
+            const dbPayload = {
+                id: examObj.id,
+                title: examObj.title,
+                subject: examObj.subject,
+                classes: examObj.classes,
+                duration: examObj.duration,
+                teacherName: examObj.teacherName,
+                teacherId: examObj.teacherId,
+                status: examObj.status,
+                questions: serializedQuestions.length > 48000 ? '[]' : serializedQuestions
+            };
+
+            if (editId) {
+                const ok = await updateRowInSheetBest('Exams', ['id', 'ID'], editId, dbPayload);
+                showToast(
+                    ok
+                        ? `Perubahan ujian "${examObj.title}" berhasil disimpan di aplikasi & DB!`
+                        : `Perubahan ujian "${examObj.title}" tersimpan di aplikasi.`,
+                    true
+                );
+            } else {
+                try {
+                    let res = await fetch(`${sheetBestUrl}/tabs/Exams`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(dbPayload)
+                    });
+                    if (!res.ok) {
+                        res = await fetch(`${sheetBestUrl}/tabs/exams`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(dbPayload)
+                        });
+                    }
+                    showToast(
+                        res.ok
+                            ? `Paket ujian "${examObj.title}" (${validQuestions.length} soal) berhasil dipublikasikan & masuk ke DB!`
+                            : `Paket ujian "${examObj.title}" berhasil dipublikasikan di aplikasi!`,
+                        true
+                    );
+                } catch (err) {
+                    console.error('SheetBest Exams POST error:', err);
+                    showToast(`Paket ujian "${examObj.title}" berhasil dipublikasikan di aplikasi!`, true);
+                }
+            }
         }
 
         function renderTeacherExamList() {
