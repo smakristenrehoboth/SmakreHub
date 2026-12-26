@@ -1045,16 +1045,18 @@
         }
 
         function toggleAuthScanner(mode) {
-            const wrapperId = mode === 'teacher' ? 'teacher-scanner-wrapper' : 'exam-scanner-wrapper';
+            const wrapper = document.getElementById(mode === 'teacher' ? 'teacher-scanner-wrapper' : 'exam-scanner-wrapper');
+            if (wrapper && wrapper.classList.contains('hidden')) {
+                startAuthScanner(mode);
+            } else {
+                stopAuthScanner(mode);
+            }
+        }
+
+        function startAuthScanner(mode) {
+            const wrapper = document.getElementById(mode === 'teacher' ? 'teacher-scanner-wrapper' : 'exam-scanner-wrapper');
             const readerId = mode === 'teacher' ? 'teacher-qr-reader' : 'exam-qr-reader';
             const inputId = mode === 'teacher' ? 'teacher-id-input' : 'exam-student-id';
-            const wrapper = document.getElementById(wrapperId);
-            if (!wrapper) return;
-
-            if (!wrapper.classList.contains('hidden')) {
-                stopAuthScanner(mode);
-                return;
-            }
             if (typeof Html5Qrcode === 'undefined') {
                 showToast('Library scanner kamera gagal dimuat. Pastikan koneksi internet aktif.', false);
                 return;
@@ -1216,14 +1218,8 @@
         }
 
         async function deleteReport(reportId) {
-            if (!Array.isArray(db.reports)) return;
-            const target = db.reports.find(r => r.id === reportId);
+            const target = (db.reports || []).find(r => r.id === reportId);
             if (!target) return;
-            const allowedIds = new Set(getHomeroomStudents().map(s => String(s.nisn || s.id)));
-            if (!allowedIds.has(String(target.studentId))) {
-                showToast('Anda hanya dapat menghapus rapor siswa di kelas binaan Anda.', false);
-                return;
-            }
             const confirmed = await showConfirmModal(
                 'Hapus Rapor PDF?',
                 `Rapor "${target.semester || target.title || 'Rapor PDF'}" akan dihapus dari aplikasi dan database.`
@@ -4006,17 +4002,17 @@
             }
         }
 
-        async function syncAllFromSheetBest() {
+        async function syncAllFromSheetBest(silent = false) {
             const icon = document.getElementById('sync-icon');
-            if (icon) icon.classList.add('fa-spin');
-            updateDbBadge(null);
+            if (!silent && icon) icon.classList.add('fa-spin');
+            if (!silent) updateDbBadge(null);
 
             if (!sheetBestUrl || sheetBestUrl.includes('0000-0000-0000-000000000000')) {
                 updateDbBadge(false);
                 if (icon) icon.classList.remove('fa-spin');
                 renderHome();
                 renderAdminTables();
-                showToast('URL SheetBest belum diatur. Menggunakan data lokal.', false);
+                if (!silent) showToast('URL SheetBest belum diatur. Menggunakan data lokal.', false);
                 return;
             }
 
@@ -4219,19 +4215,37 @@
 
                 saveLocal();
                 updateDbBadge(true);
-                showToast(
-                    syncedCount > 0
-                        ? `Berhasil menarik ${syncedCount} tabel dari SheetBest DB!`
-                        : 'Terhubung ke SheetBest DB!'
-                );
+                if (!silent) {
+                    showToast(
+                        syncedCount > 0
+                            ? `Berhasil menarik ${syncedCount} tabel dari SheetBest DB!`
+                            : 'Terhubung ke SheetBest DB!'
+                    );
+                }
             } catch (err) {
                 console.error('Sync DB error:', err);
                 updateDbBadge(false);
-                showToast('Gagal terhubung ke DB: ' + err.message, false);
+                if (!silent) showToast('Gagal terhubung ke DB: ' + err.message, false);
             } finally {
                 if (icon) icon.classList.remove('fa-spin');
                 renderHome();
                 renderAdminTables();
+                // Segarkan otomatis tampilan halaman yang sedang aktif tanpa perlu refresh tab
+                const activeSec = document.querySelector('main > section:not(.hidden)');
+                if (activeSec) {
+                    const id = activeSec.id;
+                    if (id === 'section-teacher-dashboard') {
+                        renderTeacherExamList();
+                        renderTeacherNotesHistory();
+                        renderTeacherReports();
+                    } else if (id === 'section-parent-dashboard') {
+                        renderParentDashboard();
+                    } else if (id === 'section-attendance') {
+                        renderAttendance();
+                    } else if (id === 'section-exam') {
+                        renderExams();
+                    }
+                }
             }
         }
 
@@ -4239,7 +4253,21 @@
         window.onload = function () {
             updateHeaderUser();
             openSection('home');
-            syncAllFromSheetBest();
+            syncAllFromSheetBest(false);
+
+            // Auto-sync latar belakang setiap 30 detik agar data selalu terbaru tanpa refresh tab
+            setInterval(() => {
+                if (!isExamRunning && !document.hidden) {
+                    syncAllFromSheetBest(true);
+                }
+            }, 30000);
+
+            // Otomatis sinkronkan saat pengguna kembali membuka tab browser ini
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && !isExamRunning) {
+                    syncAllFromSheetBest(true);
+                }
+            });
         };
     </script>
 </body>
