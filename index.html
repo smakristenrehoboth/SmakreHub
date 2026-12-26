@@ -860,7 +860,7 @@
                                 </div>
                                 <div>
                                     <h3 class="text-sm font-bold text-slate-800">Export Rekap Absen (Excel)</h3>
-                                    <p class="text-[11px] text-slate-500">Unduh laporan kehadiran siswa dalam format file Excel (.csv).</p>
+                                    <p class="text-[11px] text-slate-500">Unduh laporan kehadiran siswa per kelas (1 sheet per kelas) dalam format Excel (.xlsx).</p>
                                 </div>
                             </div>
                             <div class="flex flex-wrap gap-2">
@@ -2166,7 +2166,16 @@
         function renderTeacherNotesHistory() {
             const container = document.getElementById('teacher-notes-history');
             const countEl = document.getElementById('teacher-notes-count');
-            const notes = Array.isArray(db.notes) ? db.notes : [];
+            const currentTeacherId = String(currentUser?.id || '').trim().toLowerCase();
+            const currentTeacherName = String(currentUser?.name || '').trim().toLowerCase();
+            const notes = (Array.isArray(db.notes) ? db.notes : []).filter(n => {
+                if (currentUser?.role === 'admin') return true;
+                const nTid = String(n.teacherId || '').trim().toLowerCase();
+                const nTname = String(n.teacherName || '').trim().toLowerCase();
+                if (currentTeacherId && nTid) return nTid === currentTeacherId;
+                if (currentTeacherName && nTname) return nTname === currentTeacherName;
+                return false;
+            });
             if (countEl) countEl.textContent = `${notes.length} catatan`;
             if (!container) return;
 
@@ -2213,6 +2222,7 @@
             const noteObj = {
                 id: 'nt' + Date.now(),
                 studentId,
+                teacherId: currentUser?.id || '',
                 teacherName: author,
                 type,
                 category,
@@ -2790,7 +2800,16 @@
         function renderTeacherExamList() {
             const list = document.getElementById('teacher-exam-list');
             if (!list) return;
-            const exams = Array.isArray(db.exams) ? db.exams : [];
+            const currentTeacherId = String(currentUser?.id || '').trim().toLowerCase();
+            const currentTeacherName = String(currentUser?.name || '').trim().toLowerCase();
+            const exams = (Array.isArray(db.exams) ? db.exams : []).filter(ex => {
+                if (currentUser?.role === 'admin') return true;
+                const exTid = String(ex.teacherId || '').trim().toLowerCase();
+                const exTname = String(ex.teacherName || '').trim().toLowerCase();
+                if (currentTeacherId && exTid) return exTid === currentTeacherId;
+                if (currentTeacherName && exTname) return exTname === currentTeacherName;
+                return false;
+            });
             list.innerHTML = exams.map(ex => {
                 const qCount = Array.isArray(ex.questions) ? ex.questions.length : 0;
                 const isDone = ex.status === 'selesai';
@@ -3826,6 +3845,10 @@
         }
 
         function exportAttendanceExcel(period) {
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel (.xlsx) belum siap. Pastikan koneksi internet aktif.', false);
+                return;
+            }
             const now = new Date();
             const days = period === 'week' ? 7 : period === 'month' ? 30 : 180;
             const cutoff = new Date(now.getTime() - days * 86400000).toISOString().slice(0, 10);
@@ -3836,34 +3859,138 @@
                 return;
             }
 
-            const header = ['Tanggal', 'Waktu', 'ID', 'Nama Siswa', 'Kelas', 'Status', 'Metode'];
-            const csvLines = [
-                header.join(','),
-                ...rows.map(a => {
-                    const st = db.students.find(s => String(s.nisn || s.id) === String(a.studentId));
-                    return [
-                        a.date || '',
-                        a.time || '',
-                        a.studentId || '',
-                        `"${String(a.studentName || st?.name || '').replace(/"/g, '""')}"`,
-                        `"${String(a.className || st?.className || '').replace(/"/g, '""')}"`,
-                        a.status || '',
-                        a.method || 'Manual'
-                    ].join(',');
-                })
+            const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            const monthNames = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
             ];
 
-            const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
+            // Kumpulkan daftar seluruh tanggal unik pada periode ini (urut naik)
+            const dateSet = new Set();
+            rows.forEach(a => {
+                const d = String(a.date || '').replace(/^'/, '').trim();
+                if (/^\d{4}-\d{2}-\d{2}$/.test(d)) dateSet.add(d);
+            });
+            const uniqueDates = Array.from(dateSet).sort();
+
+            // Helper konversi status & jam masuk menjadi kode (H / T / I / A)
+            const getStatusCode = (rec) => {
+                if (!rec) return '';
+                const st = String(rec.status || '').trim().toLowerCase();
+                if (st.includes('izin') || st === 'i') return 'I';
+                if (st.includes('alfa') || st.includes('alpha') || st === 'a') return 'A';
+                if (st.includes('terlambat') || st === 't') return 'T';
+                // Deteksi terlambat berdasarkan jam masuk (> 07:15)
+                const jam = String(rec.time || rec.jamMasuk || '').trim();
+                if (jam && /^\d{1,2}:\d{2}/.test(jam)) {
+                    const [hh, mm] = jam.split(':').map(Number);
+                    if (hh > 7 || (hh === 7 && mm > 15)) return 'T';
+                }
+                return 'H';
+            };
+
+            // Kelompokkan seluruh siswa terdaftar berdasarkan kelas
+            const studentsByClass = {};
+            (db.students || []).forEach(s => {
+                const clsName = String(s.className || 'Tanpa Kelas').trim() || 'Tanpa Kelas';
+                if (!studentsByClass[clsName]) studentsByClass[clsName] = [];
+                studentsByClass[clsName].push({
+                    id: String(s.nisn || s.id || '').trim(),
+                    name: String(s.name || '-').trim()
+                });
+            });
+
+            // Pastikan siswa yang ada di log absen tapi belum ada di master tetap ikut masuk
+            rows.forEach(a => {
+                const sid = String(a.studentId || '').trim();
+                const st = (db.students || []).find(s => String(s.nisn || s.id).trim() === sid);
+                const clsName = String(a.className || st?.className || 'Tanpa Kelas').trim() || 'Tanpa Kelas';
+                if (!studentsByClass[clsName]) studentsByClass[clsName] = [];
+                if (sid && !studentsByClass[clsName].some(x => x.id === sid)) {
+                    studentsByClass[clsName].push({ id: sid, name: a.studentName || st?.name || sid });
+                }
+            });
+
+            // Petakan log absen: attendanceMap[studentId][date] = record
+            const attendanceMap = {};
+            rows.forEach(a => {
+                const sid = String(a.studentId || '').trim();
+                const d = String(a.date || '').replace(/^'/, '').trim();
+                if (!sid || !d) return;
+                if (!attendanceMap[sid]) attendanceMap[sid] = {};
+                attendanceMap[sid][d] = a;
+            });
+
+            const wb = XLSX.utils.book_new();
+            const usedSheetNames = new Set();
+            const sanitizeSheetName = (name) => {
+                let clean = String(name || 'Kelas').replace(/[\\/?*[\]:]/g, '-').trim().slice(0, 31) || 'Kelas';
+                let finalName = clean;
+                let counter = 1;
+                while (usedSheetNames.has(finalName)) {
+                    const suffix = `_${counter++}`;
+                    finalName = clean.slice(0, 31 - suffix.length) + suffix;
+                }
+                usedSheetNames.add(finalName);
+                return finalName;
+            };
+
+            const classNames = Object.keys(studentsByClass).sort();
             const label = period === 'week' ? 'Mingguan' : period === 'month' ? 'Bulanan' : 'Semester';
-            link.href = url;
-            link.download = `Rekap_Absen_${label}_${now.toISOString().slice(0, 10)}.csv`;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            URL.revokeObjectURL(url);
-            showToast(`Rekap absen ${label} berhasil diunduh!`);
+            const totalCols = 2 + uniqueDates.length + 4; // No, Nama, [Tanggal...], H, T, I, A
+
+            classNames.forEach(cls => {
+                const students = studentsByClass[cls].sort((x, y) => x.name.localeCompare(y.name));
+
+                const dateHeaderRow = uniqueDates.map(d => {
+                    const dt = new Date(d + 'T00:00:00');
+                    const dayNum = String(dt.getDate()).padStart(2, '0');
+                    const mShort = monthNames[dt.getMonth()].slice(0, 3);
+                    const dName = dayNames[dt.getDay()];
+                    return `${dName}\n${dayNum} ${mShort}`;
+                });
+
+                const sheetData = [
+                    [`REKAP ABSENSI SISWA - SMAS KRISTEN REHOBOTH`],
+                    [`Kelas: ${cls}  |  Periode: ${label}  |  Dicetak: ${now.toLocaleString('id-ID')}`],
+                    [],
+                    ['No', 'Nama Siswa', ...dateHeaderRow, 'H', 'T', 'I', 'A']
+                ];
+
+                students.forEach((st, idx) => {
+                    let countH = 0, countT = 0, countI = 0, countA = 0;
+                    const codes = uniqueDates.map(d => {
+                        const rec = attendanceMap[st.id]?.[d];
+                        const code = getStatusCode(rec);
+                        if (code === 'H') countH++;
+                        else if (code === 'T') countT++;
+                        else if (code === 'I') countI++;
+                        else if (code === 'A') countA++;
+                        return code;
+                    });
+                    sheetData.push([idx + 1, st.name, ...codes, countH, countT, countI, countA]);
+                });
+
+                sheetData.push([]);
+                sheetData.push(['Keterangan Kode:', 'H = Hadir Tepat Waktu (≤ 07:15)', 'T = Terlambat (> 07:15)', 'I = Izin', 'A = Alfa']);
+
+                const ws = XLSX.utils.aoa_to_sheet(sheetData);
+                ws['!cols'] = [
+                    { wch: 5 },  // No
+                    { wch: 30 }, // Nama Siswa
+                    ...uniqueDates.map(() => ({ wch: 9 })), // Kolom tanggal
+                    { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 5 } // Rekap H, T, I, A
+                ];
+                ws['!merges'] = [
+                    { s: { r: 0, c: 0 }, e: { r: 0, c: Math.max(4, totalCols - 1) } },
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: Math.max(4, totalCols - 1) } }
+                ];
+
+                XLSX.utils.book_append_sheet(wb, ws, sanitizeSheetName(cls));
+            });
+
+            XLSX.writeFile(wb, `Rekap_Absen_${label}_${now.toISOString().slice(0, 10)}.xlsx`);
+            showToast(`Rekap absen ${label} (${classNames.length} sheet kelas) berhasil diunduh!`);
         }
 
         async function fetchTabSafe(tabName) {
@@ -4041,6 +4168,8 @@
                     db.attendance = attendance.map(r => ({
                         date: String(r.date || r.tanggal || '').replace(/^'/, ''),
                         time: String(r.jamMasuk || r.time || r.waktu || ''),
+                        jamMasuk: String(r.jamMasuk || r.time || r.waktu || ''),
+                        jamPulang: String(r.jamPulang || r.pulang || ''),
                         studentId: String(r.studentId || r.id_siswa || r.nisn || ''),
                         studentName: String(r.studentName || r.nama || r.nama_siswa || ''),
                         className: String(r.className || r.kelas || ''),
