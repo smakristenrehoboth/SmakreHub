@@ -2166,12 +2166,13 @@
         function renderTeacherNotesHistory() {
             const container = document.getElementById('teacher-notes-history');
             const countEl = document.getElementById('teacher-notes-count');
-            const currentTeacherId = String(currentUser?.id || '').trim().toLowerCase();
-            const currentTeacherName = String(currentUser?.name || '').trim().toLowerCase();
+            const normalizeStr = (val) => String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            const currentTeacherId = normalizeStr(currentUser?.id);
+            const currentTeacherName = normalizeStr(currentUser?.name);
             const notes = (Array.isArray(db.notes) ? db.notes : []).filter(n => {
                 if (currentUser?.role === 'admin') return true;
-                const nTid = String(n.teacherId || '').trim().toLowerCase();
-                const nTname = String(n.teacherName || '').trim().toLowerCase();
+                const nTid = normalizeStr(n.teacherId);
+                const nTname = normalizeStr(n.teacherName || n.author);
                 if (currentTeacherId && nTid) return nTid === currentTeacherId;
                 if (currentTeacherName && nTname) return nTname === currentTeacherName;
                 return false;
@@ -2241,6 +2242,7 @@
             const dbPayload = {
                 date: `'${today}`,
                 studentId,
+                teacherId: currentUser?.id || '',
                 author,
                 category,
                 note: text
@@ -4182,10 +4184,12 @@
                     db.notes = notes.map((r, i) => {
                         const rawCat = String(r.category || r.type || r.jenis || 'mapel').trim().toLowerCase();
                         const rawAuthor = String(r.author || r.teacherName || r.guru || 'Guru').trim();
+                        const rawTeacherId = String(r.teacherId || r.TeacherId || r.id_guru || r.teacher_id || '').trim();
                         const isWali = rawCat.includes('wali') || rawAuthor.toLowerCase().includes('wali kelas');
                         return {
                             id: String(r.id || r.ID || ('nt' + i)),
                             studentId: String(r.studentId || r.id_siswa || r.nisn || ''),
+                            teacherId: rawTeacherId,
                             teacherName: rawAuthor,
                             type: isWali ? 'wali_kelas' : 'mapel',
                             category: r.category || '',
