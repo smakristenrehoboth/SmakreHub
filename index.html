@@ -3042,26 +3042,17 @@
             saveLocal();
             renderTeacherExamList();
             renderAdminTables();
+            renderExams();
+            renderHome();
 
-            const deleteFromTab = async (tabName) => {
-                return fetch(`${sheetBestUrl}/tabs/${encodeURIComponent(tabName)}/id/${encodeURIComponent(String(examId))}`, {
-                    method: 'DELETE'
-                });
-            };
-
-            try {
-                let res = await deleteFromTab('Exams');
-                if (!res.ok) res = await deleteFromTab('exams');
-                showToast(
-                    res.ok
-                        ? `Ujian "${ex.title}" berhasil dihapus dari aplikasi & DB!`
-                        : `Ujian terhapus lokal (HTTP ${res.status} saat hapus di DB).`,
-                    res.ok
-                );
-            } catch (err) {
-                console.error('SheetBest Exams DELETE error:', err);
-                showToast('Ujian terhapus lokal (gagal terhubung ke DB).', false);
-            }
+            const result = await gasPost('delete', 'Exams', null, 'id', String(examId));
+            const ok = Boolean(result && result.ok);
+            showToast(
+                ok
+                    ? `Ujian "${ex.title}" berhasil dihapus dari aplikasi & DB!`
+                    : `Ujian terhapus lokal (gagal hapus di DB).`,
+                ok
+            );
         }
 
         function editExam(examId) {
@@ -4420,6 +4411,33 @@
                     });
                     syncedCount++;
                 }
+                if (Array.isArray(exams)) {
+                    db.exams = exams.map((r, i) => {
+                        let parsedQuestions = [];
+                        if (Array.isArray(r.questions)) {
+                            parsedQuestions = r.questions;
+                        } else if (typeof r.questions === 'string' && r.questions.trim()) {
+                            try {
+                                const p = JSON.parse(r.questions);
+                                parsedQuestions = Array.isArray(p) ? p : [];
+                            } catch {
+                                parsedQuestions = [];
+                            }
+                        }
+                        return {
+                            id: String(r.id || r.ID || ('EX-' + i)),
+                            title: String(r.title || r.judul || 'Paket Ujian'),
+                            subject: String(r.subject || r.mapel || 'Umum'),
+                            classes: String(r.classes || r.kelas || 'Semua Kelas'),
+                            duration: Number(r.duration || 60),
+                            teacherName: String(r.teacherName || 'Guru'),
+                            teacherId: String(r.teacherId || ''),
+                            status: String(r.status || 'aktif').toLowerCase(),
+                            questions: parsedQuestions
+                        };
+                    });
+                    syncedCount++;
+                }
                 if (examResults) {
                     db.examResults = examResults.map((r, i) => {
                         let parsedAnswers = {};
@@ -4529,6 +4547,8 @@
                 if (icon) icon.classList.remove('fa-spin');
                 renderHome();
                 renderAdminTables();
+                renderTeacherExamList();
+                renderExams();
                 updateNavNotifications();
             }
         }
