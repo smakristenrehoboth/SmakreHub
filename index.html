@@ -46,6 +46,13 @@
     <!-- Toast Notification -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
+    <!-- Floating Chat Button (Dinamis mengikuti scroll halaman) -->
+    <button id="floating-chat-btn" type="button" onclick="openRolePortal('chat')" title="Buka Chat & Ruang Sosial"
+        class="fixed bottom-5 right-5 z-40 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white shadow-xl shadow-indigo-500/35 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 ring-4 ring-white/80">
+        <i class="fa-solid fa-comments text-xl"></i>
+        <span id="badge-fab-chat" class="hidden absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none border-2 border-white shadow-sm">0</span>
+    </button>
+
     <!-- Modal Konfirmasi Hapus (Custom, tanpa confirm() browser) -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 overflow-hidden fade-in">
@@ -124,10 +131,22 @@
                 <button onclick="openRolePortal('exam'); closeSidebarMobile();" data-nav="exam" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
                     <i class="fa-solid fa-file-pen w-5 text-center"></i> Exam / Ujian
                 </button>
+                <button onclick="openRolePortal('chat'); closeSidebarMobile();" data-nav="chat" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-comments w-5 text-center"></i>
+                    <span class="flex-1 text-left">Chat & Sosial</span>
+                    <span id="badge-nav-chat" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">0</span>
+                </button>
 
                 <div class="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Portal Pengguna</div>
+                <button onclick="openRolePortal('student'); closeSidebarMobile();" data-nav="student" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-user-graduate w-5 text-center"></i>
+                    <span class="flex-1 text-left">Portal Siswa</span>
+                    <span id="badge-nav-student" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">0</span>
+                </button>
                 <button onclick="openRolePortal('parent'); closeSidebarMobile();" data-nav="parent" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
-                    <i class="fa-solid fa-users w-5 text-center"></i> Orang Tua
+                    <i class="fa-solid fa-users w-5 text-center"></i>
+                    <span class="flex-1 text-left">Orang Tua</span>
+                    <span id="badge-nav-parent" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">0</span>
                 </button>
                 <button onclick="openRolePortal('teacher'); closeSidebarMobile();" data-nav="teacher" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
                     <i class="fa-solid fa-chalkboard-user w-5 text-center"></i> Portal Guru
@@ -990,14 +1009,247 @@
                         </button>
                     </form>
                 </section>
+
+                <!-- 11a. SECTION LOGIN PORTAL SISWA -->
+                <section id="section-student-auth" class="hidden fade-in max-w-md mx-auto mt-2 sm:mt-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-xs">
+                        <div class="text-center mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+                                <i class="fa-solid fa-user-graduate text-xl"></i>
+                            </div>
+                            <h2 class="text-lg font-bold text-slate-800">Login Portal Siswa</h2>
+                            <p class="text-xs text-slate-500 mt-1">Masuk menggunakan ID Siswa atau scan barcode pada kartu pelajar.</p>
+                        </div>
+
+                        <form onsubmit="handleStudentLogin(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">ID Siswa</label>
+                                <div class="flex gap-2">
+                                    <input id="student-id-input" type="text" required placeholder="Masukkan ID Siswa atau scan..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <button type="button" onclick="toggleAuthScanner('student')" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shrink-0 transition flex items-center gap-1.5" title="Scan Barcode/QR ID Siswa">
+                                        <i class="fa-solid fa-qrcode"></i> <span class="hidden sm:inline">Scan</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="student-scanner-wrapper" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-900 p-2 space-y-2">
+                                <div class="flex items-center justify-between px-1">
+                                    <span class="text-[11px] font-semibold text-white"><i class="fa-solid fa-camera text-emerald-400 mr-1"></i> Arahkan ke Barcode/QR ID Siswa</span>
+                                    <button type="button" onclick="stopAuthScanner('student')" class="text-[11px] text-rose-400 hover:text-rose-300 font-semibold">Tutup</button>
+                                </div>
+                                <div id="student-qr-reader" class="w-full rounded-lg overflow-hidden bg-black"></div>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+                                Masuk Portal Siswa
+                            </button>
+                        </form>
+
+                        <div class="mt-4 text-center">
+                            <button type="button" onclick="openSection('home')" class="text-xs text-slate-500 hover:text-indigo-600 font-medium">
+                                <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Beranda
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 11b. SECTION DASHBOARD PORTAL SISWA -->
+                <section id="section-student-dashboard" class="hidden fade-in space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-800">Portal Siswa</h2>
+                            <p id="student-welcome" class="text-xs text-slate-500">Lihat nilai, rapor PDF, dan riwayat kehadiran Anda.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openSection('chat')" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                                <i class="fa-solid fa-comments mr-1"></i>Chat
+                            </button>
+                            <button onclick="logout()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold">Keluar</button>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Absen Siswa -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 text-center">
+                            <div class="text-[11px] text-slate-500 font-medium">Hadir</div>
+                            <div id="student-att-hadir" class="text-xl font-bold text-emerald-600 mt-0.5">0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 text-center">
+                            <div class="text-[11px] text-slate-500 font-medium">Izin</div>
+                            <div id="student-att-izin" class="text-xl font-bold text-amber-600 mt-0.5">0</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 text-center">
+                            <div class="text-[11px] text-slate-500 font-medium">Alfa</div>
+                            <div id="student-att-alfa" class="text-xl font-bold text-rose-600 mt-0.5">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Navigasi Tab Kontainer Portal Siswa (Hanya Nilai, Rapor PDF, Riwayat Absen) -->
+                    <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200">
+                        <button type="button" id="stab-btn-grades" onclick="switchStudentTab('grades')" class="stab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition">
+                            <i class="fa-solid fa-chart-simple mr-1.5"></i>Nilai Siswa
+                        </button>
+                        <button type="button" id="stab-btn-reports" onclick="switchStudentTab('reports')" class="stab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                            <i class="fa-solid fa-file-pdf mr-1.5"></i>Rapor PDF
+                        </button>
+                        <button type="button" id="stab-btn-attendance" onclick="switchStudentTab('attendance')" class="stab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                            <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>Riwayat Absen
+                        </button>
+                    </div>
+
+                    <!-- Kontainer Nilai Siswa -->
+                    <div id="stab-grades" class="stab-content bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                        <h3 class="font-bold text-sm text-slate-800"><i class="fa-solid fa-chart-simple text-indigo-500 mr-1.5"></i>Nilai Siswa</h3>
+                        <div id="student-grades-list" class="space-y-2 text-xs"></div>
+                    </div>
+
+                    <!-- Kontainer Rapor PDF -->
+                    <div id="stab-reports" class="stab-content hidden bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                        <h3 class="font-bold text-sm text-slate-800"><i class="fa-solid fa-file-pdf text-rose-500 mr-1.5"></i>Rapor Siswa (PDF)</h3>
+                        <div id="student-reports-list" class="space-y-2 text-xs"></div>
+                    </div>
+
+                    <!-- Kontainer Riwayat Absen -->
+                    <div id="stab-attendance" class="stab-content hidden bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                        <h3 class="font-bold text-sm text-slate-800"><i class="fa-solid fa-clock-rotate-left text-emerald-500 mr-1.5"></i>Riwayat Kehadiran</h3>
+                        <div id="student-attendance-list" class="divide-y divide-slate-100 text-xs max-h-72 overflow-y-auto"></div>
+                    </div>
+                </section>
+
+                <!-- 12. SECTION CHAT & SOSIAL -->
+                <section id="section-chat" class="hidden fade-in space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col md:flex-row h-[76vh] min-h-[520px]">
+                        <!-- Panel Kiri: Daftar Chat & Grup (ala Google Chat) -->
+                        <div class="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50/80 flex flex-col shrink-0 max-h-60 md:max-h-full">
+                            <div class="p-3 border-b border-slate-200 bg-white flex items-center justify-between gap-2">
+                                <button type="button" onclick="openNewChatModal()" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition">
+                                    <i class="fa-solid fa-plus"></i> Chat Baru
+                                </button>
+                                <button type="button" onclick="syncAllFromSheetBest(false)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs shrink-0" title="Muat Ulang Pesan">
+                                    <i class="fa-solid fa-rotate"></i>
+                                </button>
+                            </div>
+                            <div class="p-2 border-b border-slate-100 bg-white">
+                                <div class="relative">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+                                    <input id="chat-sidebar-search" type="text" oninput="renderChatSidebar()" placeholder="Cari percakapan..." class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                </div>
+                            </div>
+                            <div class="flex-1 overflow-y-auto p-2 space-y-4">
+                                <!-- Grup / Spaces -->
+                                <div class="space-y-1">
+                                    <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Grup / Spaces</div>
+                                    <div id="chat-groups-list" class="space-y-0.5"></div>
+                                </div>
+                                <!-- Direct Messages -->
+                                <div class="space-y-1">
+                                    <div class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Pesan Langsung (DM)</div>
+                                    <div id="chat-dm-list" class="space-y-0.5"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel Kanan: Area Percakapan -->
+                        <div class="flex-1 flex flex-col min-w-0 bg-white">
+                            <!-- Header Percakapan Aktif -->
+                            <div id="chat-active-header" class="hidden px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-white">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <div id="chat-active-avatar" class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">#</div>
+                                    <div class="min-w-0">
+                                        <h3 id="chat-active-title" class="text-xs sm:text-sm font-bold text-slate-800 truncate">-</h3>
+                                        <p id="chat-active-subtitle" class="text-[10px] text-slate-400 truncate">-</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Empty State (Jika belum ada chat dipilih / belum ada riwayat) -->
+                            <div id="chat-empty-state" class="flex-1 flex flex-col items-center justify-center p-6 text-center bg-slate-50/50">
+                                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mb-3">
+                                    <i class="fa-regular fa-comments text-2xl"></i>
+                                </div>
+                                <h3 class="text-sm font-bold text-slate-700">Belum Ada Percakapan Dipilih</h3>
+                                <p class="text-xs text-slate-400 mt-1 max-w-xs">Pilih grup/percakapan di sebelah kiri atau klik tombol <strong>+ Chat Baru</strong> untuk mengirim pesan ke siswa maupun guru.</p>
+                            </div>
+
+                            <!-- Daftar Pesan -->
+                            <div id="chat-messages-list" class="hidden flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/60"></div>
+
+                            <!-- Preview Lampiran Gambar sebelum dikirim -->
+                            <div id="chat-attachment-preview" class="hidden px-4 py-2 bg-indigo-50 border-t border-indigo-100 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <img id="chat-attachment-img" src="" class="w-12 h-12 rounded-lg object-cover border border-indigo-200 bg-white">
+                                    <span id="chat-attachment-label" class="text-[11px] font-semibold text-indigo-700 truncate">Foto siap dikirim</span>
+                                </div>
+                                <button type="button" onclick="clearChatAttachment()" class="text-xs text-rose-600 hover:text-rose-700 font-semibold shrink-0">
+                                    <i class="fa-solid fa-xmark mr-1"></i>Batal
+                                </button>
+                            </div>
+
+                            <!-- Form Kirim Pesan -->
+                            <form id="chat-input-form" onsubmit="handleSendChat(event)" class="hidden p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                                <!-- Tombol Kamera Langsung (Membuka Live Camera Modal) -->
+                                <button type="button" onclick="openChatCameraModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 flex items-center justify-center shrink-0 transition" title="Ambil Foto dengan Kamera">
+                                    <i class="fa-solid fa-camera"></i>
+                                </button>
+                                <!-- Tombol Lampirkan Gambar dari File Manager -->
+                                <label class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 flex items-center justify-center cursor-pointer shrink-0 transition" title="Lampirkan Gambar dari File Manager">
+                                    <i class="fa-solid fa-image"></i>
+                                    <input id="chat-file-input" type="file" accept="image/*" class="hidden" onchange="handleChatImageSelect(event)">
+                                </label>
+                                <!-- Tombol Bagikan Lokasi GPS -->
+                                <button type="button" onclick="handleShareLocation()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-600 text-slate-600 flex items-center justify-center shrink-0 transition" title="Bagikan Lokasi GPS">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </button>
+
+                                <input id="chat-message-input" type="text" placeholder="Tulis pesan..." autocomplete="off" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-paper-plane"></i> <span class="hidden sm:inline">Kirim</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Modal Chat Baru (Cari ID Siswa / ID Guru) -->
+                <div id="new-chat-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+                    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border border-slate-200 overflow-hidden fade-in">
+                        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-user-shield text-indigo-600 mr-1.5"></i>Mulai Chat Baru (Privat)</h3>
+                            <button type="button" onclick="closeNewChatModal()" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="p-4 space-y-3">
+                            <p class="text-[11px] text-slate-500 leading-relaxed">
+                                Demi privasi, masukkan <strong>ID Siswa / ID Guru</strong> secara tepat atau gunakan <strong>Scan Barcode/QR</strong> pada kartu ID untuk langsung memulai obrolan pribadi.
+                            </p>
+                            <form onsubmit="handleStartChatById(event)" class="flex gap-2">
+                                <input id="new-chat-search" type="text" required placeholder="Masukkan ID Siswa / ID Guru..." autocomplete="off" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <button type="button" onclick="toggleNewChatScanner()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shrink-0 transition flex items-center gap-1.5" title="Scan Barcode/QR ID">
+                                    <i class="fa-solid fa-qrcode"></i> <span class="hidden sm:inline">Scan</span>
+                                </button>
+                                <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 transition">
+                                    Chat
+                                </button>
+                            </form>
+                            <div id="new-chat-scanner-wrapper" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-900 p-2 space-y-2">
+                                <div class="flex items-center justify-between px-1">
+                                    <span class="text-[11px] font-semibold text-white"><i class="fa-solid fa-camera text-emerald-400 mr-1"></i> Arahkan ke Barcode/QR ID Siswa atau Guru</span>
+                                    <button type="button" onclick="stopNewChatScanner()" class="text-[11px] text-rose-400 hover:text-rose-300 font-semibold">Tutup</button>
+                                </div>
+                                <div id="new-chat-qr-reader" class="w-full rounded-lg overflow-hidden bg-black"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </main>
         </div>
     </div>
 
     <script>
-        const sheetBestUrl = localStorage.getItem('smartschool_sheetbest_url') || 'https://api.sheetbest.com/sheets/b2c512c5-b9d3-40d3-83dc-08cff7e9c9a2';
+        const gasWebAppUrl = 'https://script.google.com/macros/s/AKfycbyik9jVxs5MR29-_g0GS4EQSLC7Kc9eXBU2qzuIAtuISGLsWFBPr-i17MGjGxmZ5-wecg/exec';
+        const sheetBestUrl = gasWebAppUrl;
         let db = JSON.parse(localStorage.getItem('smartschool_db') || 'null') || {
-            users: [], teachers: [], students: [], parents: [], news: [], exams: [], attendance: [], notes: [], grades: [], reports: [], examResults: []
+            users: [], teachers: [], students: [], parents: [], news: [], exams: [], attendance: [], notes: [], grades: [], reports: [], examResults: [], chats: []
         };
         let currentUser = JSON.parse(sessionStorage.getItem('smartschool_user') || 'null');
         let uploadedNewsImage = '';
@@ -1006,9 +1258,22 @@
         let html5QrScanner = null;
         let lastScanCode = '';
         let lastScanTime = 0;
-        let authScanners = { teacher: null, exam: null };
-        let authScanBusy = { teacher: false, exam: false };
+        let isSyncing = false;
+        let syncIntervalId = null;
+        let quotaExceeded = false;
+        let currentChatRoom = '';
+        let activeChatMeta = null;
+        let chatCameraStream = null;
+        let pendingChatImage = '';
+        let authScanners = { teacher: null, exam: null, student: null };
+        let authScanBusy = { teacher: false, exam: false, student: false };
         let loginQrScanners = { teacher: null, exam: null };
+        let activeExam = null;
+        let isExamRunning = false;
+        let examCheatCount = 0;
+        let examTimeLeftSec = 0;
+        let examTimerInterval = null;
+        const MAX_CHEAT_WARNINGS = 3;
 
         function saveLocal() {
             try {
@@ -1035,17 +1300,21 @@
         }
 
         function stopAuthScanner(mode) {
-            const wrapper = document.getElementById(mode === 'teacher' ? 'teacher-scanner-wrapper' : 'exam-scanner-wrapper');
+            const wrapperId = mode === 'teacher' ? 'teacher-scanner-wrapper' : mode === 'student' ? 'student-scanner-wrapper' : 'exam-scanner-wrapper';
+            const wrapper = document.getElementById(wrapperId);
             if (wrapper) wrapper.classList.add('hidden');
             const scanner = authScanners[mode];
-            if (scanner) {
-                scanner.stop().then(() => scanner.clear()).catch(() => {});
+            if (scanner && scanner.isScanning) {
+                try {
+                    scanner.stop().then(() => scanner.clear()).catch(() => {});
+                } catch (e) {}
             }
             authScanBusy[mode] = false;
         }
 
         function toggleAuthScanner(mode) {
-            const wrapper = document.getElementById(mode === 'teacher' ? 'teacher-scanner-wrapper' : 'exam-scanner-wrapper');
+            const wrapperId = mode === 'teacher' ? 'teacher-scanner-wrapper' : mode === 'student' ? 'student-scanner-wrapper' : 'exam-scanner-wrapper';
+            const wrapper = document.getElementById(wrapperId);
             if (wrapper && wrapper.classList.contains('hidden')) {
                 startAuthScanner(mode);
             } else {
@@ -1054,9 +1323,10 @@
         }
 
         function startAuthScanner(mode) {
-            const wrapper = document.getElementById(mode === 'teacher' ? 'teacher-scanner-wrapper' : 'exam-scanner-wrapper');
-            const readerId = mode === 'teacher' ? 'teacher-qr-reader' : 'exam-qr-reader';
-            const inputId = mode === 'teacher' ? 'teacher-id-input' : 'exam-student-id';
+            const wrapperId = mode === 'teacher' ? 'teacher-scanner-wrapper' : mode === 'student' ? 'student-scanner-wrapper' : 'exam-scanner-wrapper';
+            const readerId = mode === 'teacher' ? 'teacher-qr-reader' : mode === 'student' ? 'student-qr-reader' : 'exam-qr-reader';
+            const inputId = mode === 'teacher' ? 'teacher-id-input' : mode === 'student' ? 'student-id-input' : 'exam-student-id';
+            const wrapper = document.getElementById(wrapperId);
             if (typeof Html5Qrcode === 'undefined') {
                 showToast('Library scanner kamera gagal dimuat. Pastikan koneksi internet aktif.', false);
                 return;
@@ -1084,6 +1354,8 @@
                     const fakeEvent = { preventDefault() {} };
                     if (mode === 'teacher') {
                         handleTeacherLogin(fakeEvent);
+                    } else if (mode === 'student') {
+                        handleStudentLogin(fakeEvent);
                     } else {
                         handleExamLogin(fakeEvent);
                     }
@@ -1109,27 +1381,27 @@
             }
         }
 
+        async function gasPost(action, sheet, data = null, matchCol = '', matchVal = '') {
+            try {
+                const res = await fetch(gasWebAppUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action, sheet, data, matchCol, matchVal })
+                });
+                if (!res.ok) return { ok: false, status: res.status };
+                return await res.json();
+            } catch (err) {
+                console.warn(`GAS ${action} ${sheet} error:`, err);
+                return { ok: false, error: err.message };
+            }
+        }
+
         async function updateRowInSheetBest(tabName, matchCols, matchVal, updates) {
             if (!matchVal) return false;
             const cols = Array.isArray(matchCols) ? matchCols : [matchCols];
-            const tabs = [tabName, tabName.toLowerCase()];
-
-            for (const tab of tabs) {
-                for (const col of cols) {
-                    try {
-                        const url = `${sheetBestUrl}/tabs/${encodeURIComponent(tab)}/${encodeURIComponent(col)}/${encodeURIComponent(String(matchVal))}`;
-                        const res = await fetch(url, {
-                            method: 'PATCH',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(updates)
-                        });
-                        if (res.ok) {
-                            return true;
-                        }
-                    } catch (err) {
-                        console.warn(`SheetBest PATCH ${tab}/${col} error:`, err);
-                    }
-                }
+            for (const col of cols) {
+                const result = await gasPost('update', tabName, updates, col, String(matchVal));
+                if (result && result.ok) return true;
             }
             return false;
         }
@@ -1317,6 +1589,190 @@
             }
         }
 
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('admin-user')?.value.trim() || '';
+            const password = document.getElementById('admin-pass')?.value.trim() || '';
+            if (!username || !password) {
+                showToast('Masukkan username dan password admin.', false);
+                return;
+            }
+            const user = (db.users || []).find(u =>
+                String(u.username || '').trim().toLowerCase() === username.toLowerCase() &&
+                String(u.password || '').trim() === password &&
+                String(u.role || 'admin').trim().toLowerCase() === 'admin'
+            );
+            if (user) {
+                currentUser = {
+                    role: 'admin',
+                    id: user.username,
+                    username: user.username,
+                    name: user.name || 'Administrator'
+                };
+                sessionStorage.setItem('smartschool_user', JSON.stringify(currentUser));
+                updateHeaderUser();
+                updateNavNotifications();
+                openSection('admin-dashboard');
+                showToast(`Selamat datang, ${currentUser.name}!`);
+            } else {
+                showToast('Username atau password Admin salah.', false);
+            }
+        }
+
+        function handleAttendanceLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('piket-user')?.value.trim() || '';
+            const password = document.getElementById('piket-pass')?.value.trim() || '';
+            if (!username || !password) {
+                showToast('Masukkan username dan password petugas absen.', false);
+                return;
+            }
+            const user = (db.users || []).find(u =>
+                String(u.username || '').trim().toLowerCase() === username.toLowerCase() &&
+                String(u.password || '').trim() === password &&
+                ['piket', 'admin'].includes(String(u.role || '').trim().toLowerCase())
+            );
+            if (user) {
+                currentUser = {
+                    role: String(user.role || 'piket').trim().toLowerCase(),
+                    id: user.username,
+                    username: user.username,
+                    name: user.name || 'Petugas Absen'
+                };
+                sessionStorage.setItem('smartschool_user', JSON.stringify(currentUser));
+                updateHeaderUser();
+                updateNavNotifications();
+                openSection('attendance');
+                showToast(`Selamat datang, ${currentUser.name}!`);
+            } else {
+                showToast('Username atau password Petugas Absen salah.', false);
+            }
+        }
+
+        function handleBarcodeAttendance(e) {
+            e.preventDefault();
+            const inp = document.getElementById('barcode-input');
+            const code = String(inp?.value || '').trim();
+            if (!code) {
+                showToast('Scan barcode atau ketik ID siswa terlebih dahulu.', false);
+                return;
+            }
+            const student = (db.students || []).find(s =>
+                String(s.id || '').trim().toLowerCase() === code.toLowerCase() ||
+                String(s.nisn || '').trim().toLowerCase() === code.toLowerCase()
+            );
+            if (student) {
+                const sid = String(student.nisn || student.id);
+                if (inp) inp.value = '';
+                markAttendance(sid, 'Hadir', 'Barcode/ID');
+            } else {
+                showToast(`ID "${code}" tidak ditemukan di data siswa.`, false);
+            }
+        }
+
+        function toggleParentAuthMode(mode) {
+            const loginForm = document.getElementById('parent-login-form');
+            const regForm = document.getElementById('parent-reg-form');
+            const tabLogin = document.getElementById('pauth-tab-login');
+            const tabReg = document.getElementById('pauth-tab-reg');
+            if (mode === 'register') {
+                loginForm?.classList.add('hidden');
+                regForm?.classList.remove('hidden');
+                if (tabLogin) tabLogin.className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-500 transition';
+                if (tabReg) tabReg.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-white shadow-2xs text-slate-800 transition';
+            } else {
+                regForm?.classList.add('hidden');
+                loginForm?.classList.remove('hidden');
+                if (tabLogin) tabLogin.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-white shadow-2xs text-slate-800 transition';
+                if (tabReg) tabReg.className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-500 transition';
+            }
+        }
+
+        function handleParentLogin(e) {
+            e.preventDefault();
+            const sid = document.getElementById('parent-student-id')?.value.trim() || '';
+            if (!sid) {
+                showToast('Masukkan ID Siswa terlebih dahulu.', false);
+                return;
+            }
+            const pr = (db.parents || []).find(p =>
+                String(p.studentId || '').trim().toLowerCase() === sid.toLowerCase()
+            );
+            const st = (db.students || []).find(s =>
+                String(s.id || '').trim().toLowerCase() === sid.toLowerCase() ||
+                String(s.nisn || '').trim().toLowerCase() === sid.toLowerCase()
+            );
+            if (!pr && !st) {
+                showToast(`ID Siswa "${sid}" tidak ditemukan di data Orang Tua maupun Siswa.`, false);
+                return;
+            }
+            const status = String(pr?.status || st?.status || (pr?.active === false || st?.active === false ? 'skorsing' : 'aktif')).toLowerCase();
+            if (status === 'skorsing') {
+                showToast('Akses ditolak: Akun sedang dalam status SKORSING.', false);
+                return;
+            }
+            if (status === 'administrasi') {
+                showToast('Akses ditolak: Terdapat kendala ADMINISTRASI. Hubungi pihak sekolah.', false);
+                return;
+            }
+            currentUser = {
+                role: 'parent',
+                id: pr?.id || ('p_' + sid),
+                studentId: pr?.studentId || st?.id || st?.nisn || sid,
+                name: pr?.name || (`Orang Tua ${st?.name || sid}`),
+                phone: pr?.phone || ''
+            };
+            sessionStorage.setItem('smartschool_user', JSON.stringify(currentUser));
+            updateHeaderUser();
+            updateNavNotifications();
+            openSection('parent-dashboard');
+            showToast(`Selamat datang di Portal Orang Tua, ${currentUser.name}!`);
+        }
+
+        async function handleParentRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-p-name')?.value.trim() || '';
+            const phone = document.getElementById('reg-p-phone')?.value.trim() || '';
+            const studentId = document.getElementById('reg-p-student-id')?.value.trim() || '';
+            if (!name || !phone || !studentId) {
+                showToast('Lengkapi semua kolom pendaftaran orang tua.', false);
+                return;
+            }
+            const st = (db.students || []).find(s =>
+                String(s.id || '').trim().toLowerCase() === studentId.toLowerCase() ||
+                String(s.nisn || '').trim().toLowerCase() === studentId.toLowerCase()
+            );
+            if (!st) {
+                showToast(`ID Siswa "${studentId}" tidak ditemukan di data siswa.`, false);
+                return;
+            }
+            const payload = {
+                id: 'p' + Date.now(),
+                name,
+                phone,
+                studentId: String(st.id || st.nisn || studentId).trim(),
+                status: 'aktif',
+                active: true
+            };
+            if (!Array.isArray(db.parents)) db.parents = [];
+            db.parents.unshift(payload);
+            saveLocal();
+            e.target.reset();
+            currentUser = {
+                role: 'parent',
+                id: payload.id,
+                studentId: payload.studentId,
+                name: payload.name,
+                phone: payload.phone
+            };
+            sessionStorage.setItem('smartschool_user', JSON.stringify(currentUser));
+            updateHeaderUser();
+            updateNavNotifications();
+            openSection('parent-dashboard');
+            await gasPost('insert', 'Parents', payload);
+            showToast(`Akun orang tua ${name} berhasil didaftarkan!`);
+        }
+
         function showToast(message, isSuccess = true) {
             const container = document.getElementById('toast-container');
             if (!container) return;
@@ -1380,6 +1836,24 @@
             }
         }
 
+        function logout() {
+            currentUser = null;
+            sessionStorage.removeItem('smartschool_user');
+            if (typeof stopCameraScanner === 'function') stopCameraScanner();
+            if (typeof stopAuthScanner === 'function') {
+                stopAuthScanner('teacher');
+                stopAuthScanner('exam');
+                stopAuthScanner('student');
+            }
+            if (typeof closeChatCameraModal === 'function') closeChatCameraModal();
+            currentChatRoom = '';
+            activeChatMeta = null;
+            updateHeaderUser();
+            updateNavNotifications();
+            openSection('home');
+            showToast('Anda telah keluar dari akun.');
+        }
+
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
@@ -1396,6 +1870,38 @@
             if (overlay) overlay.classList.add('hidden');
         }
 
+        function openRolePortal(portal) {
+            if (portal === 'admin') {
+                openSection(currentUser && currentUser.role === 'admin' ? 'admin-dashboard' : 'admin-auth');
+                return;
+            }
+            if (portal === 'teacher') {
+                openSection(currentUser && currentUser.role === 'teacher' ? 'teacher-dashboard' : 'teacher-auth');
+                return;
+            }
+            if (portal === 'parent') {
+                openSection(currentUser && currentUser.role === 'parent' ? 'parent-dashboard' : 'parent-auth');
+                return;
+            }
+            if (portal === 'student') {
+                openSection(currentUser && currentUser.role === 'student' ? 'student-dashboard' : 'student-auth');
+                return;
+            }
+            if (portal === 'attendance') {
+                openSection(currentUser && (currentUser.role === 'piket' || currentUser.role === 'admin') ? 'attendance' : 'attendance-auth');
+                return;
+            }
+            if (portal === 'exam') {
+                openSection(currentUser && currentUser.role === 'student' ? 'exam' : 'exam-auth');
+                return;
+            }
+            if (portal === 'chat') {
+                openSection('chat');
+                return;
+            }
+            openSection(portal || 'home');
+        }
+
         function openSection(sectionId) {
             stopLoginScanner('teacher');
             stopLoginScanner('exam');
@@ -1404,6 +1910,13 @@
             }
             if (sectionId === 'exam' && (!currentUser || currentUser.role !== 'student')) {
                 sectionId = 'exam-auth';
+            }
+            if (sectionId === 'student-dashboard' && (!currentUser || currentUser.role !== 'student')) {
+                sectionId = 'student-auth';
+            }
+            if (sectionId === 'chat' && !currentUser) {
+                showToast('Silakan login terlebih dahulu (Siswa, Guru, atau Admin) untuk membuka Chat.', false);
+                sectionId = 'student-auth';
             }
             document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById('section-' + sectionId);
@@ -1418,6 +1931,9 @@
                 'teacher-dashboard': 'Portal Guru',
                 'parent-auth': 'Portal Orang Tua',
                 'parent-dashboard': 'Portal Orang Tua',
+                'student-auth': 'Login Portal Siswa',
+                'student-dashboard': 'Portal Siswa',
+                'chat': 'Chat & Ruang Sosial',
                 'attendance-auth': 'Login Petugas Absen',
                 'attendance': 'Absen Siswa',
                 'exam-auth': 'Login Ujian / Exam Siswa',
@@ -1435,382 +1951,29 @@
             if (sectionId === 'home') renderHome();
             if (sectionId === 'admin-dashboard') renderAdminTables();
             if (sectionId === 'teacher-dashboard') renderTeacherDashboard();
-            if (sectionId === 'parent-dashboard') renderParentDashboard();
+            if (sectionId === 'parent-dashboard') {
+                markNavAsSeen('parent');
+                renderParentDashboard();
+            }
+            if (sectionId === 'student-dashboard') {
+                markNavAsSeen('student');
+                renderStudentDashboard();
+            }
+            if (sectionId === 'chat') {
+                markNavAsSeen('chat');
+                renderChatSidebar();
+                renderChatMessages();
+            }
             if (sectionId === 'attendance') renderAttendance();
-            if (sectionId === 'exam' && typeof renderExams === 'function') renderExams();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+            if (sectionId === 'exam') renderExams();
 
-        function openRolePortal(role) {
-            if (role === 'admin') {
-                openSection(currentUser && currentUser.role === 'admin' ? 'admin-dashboard' : 'admin-auth');
-            } else if (role === 'teacher') {
-                openSection(currentUser && currentUser.role === 'teacher' ? 'teacher-dashboard' : 'teacher-auth');
-            } else if (role === 'parent') {
-                openSection(currentUser && currentUser.role === 'parent' ? 'parent-dashboard' : 'parent-auth');
-            } else if (role === 'attendance') {
-                openSection(currentUser && (currentUser.role === 'piket' || currentUser.role === 'admin') ? 'attendance' : 'attendance-auth');
-            } else if (role === 'exam') {
-                openSection(currentUser && currentUser.role === 'student' ? 'exam' : 'exam-auth');
-            } else {
-                openSection(role);
-            }
-        }
-
-        function logout() {
-            currentUser = null;
-            sessionStorage.removeItem('smartschool_user');
-            updateHeaderUser();
-            openSection('home');
-            showToast('Berhasil keluar dari akun.');
-        }
-
-        // ================= RENDER HOME & BERITA =================
-        function renderHome() {
-            const setStat = (id, val) => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = val;
-            };
-            setStat('stat-students', db.students.length);
-            setStat('stat-teachers', db.teachers.length);
-            setStat('stat-exams', db.exams.length);
-            setStat('stat-news', db.news.length);
-
-            const list = document.getElementById('home-news-list');
-            if (!list) return;
-            list.innerHTML = db.news.map(n => `
-                <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col hover:shadow-sm transition">
-                    <img src="${normalizeImageUrl(n.image) || 'https://placehold.co/600x320/e2e8f0/475569?text=Berita+Sekolah'}" onerror="this.src='https://placehold.co/600x320/e2e8f0/475569?text=Berita+Sekolah'" class="w-full h-40 object-cover bg-slate-100">
-                    <div class="p-4 flex-1 flex flex-col">
-                        <div class="text-[11px] text-slate-400 mb-1">${n.date || ''}</div>
-                        <h4 class="font-bold text-slate-800 text-sm mb-1.5 line-clamp-2">${n.title}</h4>
-                        <p class="text-xs text-slate-500 line-clamp-3 flex-1">${n.content}</p>
-                        <button onclick="openNewsDetail('${n.id}')" class="mt-3 self-start text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-                            Baca Selengkapnya <i class="fa-solid fa-arrow-right ml-1"></i>
-                        </button>
-                    </div>
-                </article>
-            `).join('') || `<p class="text-sm text-slate-500 col-span-full">Belum ada berita.</p>`;
-        }
-
-        function openNewsDetail(id) {
-            const item = db.news.find(n => n.id === id);
-            if (!item) return;
-            const subImgs = Array.isArray(item.subImages) ? item.subImages.map(normalizeImageUrl).filter(Boolean) : [];
-            const galleryHtml = subImgs.length > 0 ? `
-                <div class="mt-6 pt-5 border-t border-slate-100">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        ${subImgs.map((src, i) => `
-                            <a href="${src}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 group">
-                                <img src="${src}" onerror="this.src='https://placehold.co/600x400/e2e8f0/475569?text=Subfoto+${i + 1}'" class="w-full h-44 object-cover group-hover:scale-105 transition duration-300">
-                            </a>
-                        `).join('')}
-                    </div>
-                </div>
-            ` : '';
-            document.getElementById('news-detail-content').innerHTML = `
-                <img src="${normalizeImageUrl(item.image) || 'https://placehold.co/800x400/e2e8f0/475569?text=Berita+Sekolah'}" onerror="this.src='https://placehold.co/800x400/e2e8f0/475569?text=Berita+Sekolah'" class="w-full h-56 sm:h-72 object-cover bg-slate-100">
-                <div class="p-5 sm:p-7">
-                    <div class="text-xs text-slate-400 mb-2">${item.date || ''}</div>
-                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mb-4">${item.title}</h2>
-                    <div class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">${item.content}</div>
-                    ${galleryHtml}
-                </div>
-            `;
-            const recs = db.news.filter(n => n.id !== id).slice(0, 4);
-            document.getElementById('news-recommendations').innerHTML = recs.map(r => `
-                <div onclick="openNewsDetail('${r.id}')" class="cursor-pointer bg-white border border-slate-200 rounded-xl p-3 flex gap-3 hover:border-indigo-300 transition">
-                    <img src="${normalizeImageUrl(r.image) || 'https://placehold.co/160x120/e2e8f0/475569?text=Berita'}" class="w-20 h-16 rounded-lg object-cover shrink-0">
-                    <div class="min-w-0">
-                        <div class="text-[10px] text-slate-400">${r.date || ''}</div>
-                        <div class="text-xs font-bold text-slate-800 line-clamp-2">${r.title}</div>
-                    </div>
-                </div>
-            `).join('') || `<p class="text-xs text-slate-400">Belum ada rekomendasi berita lain.</p>`;
-            openSection('news-detail');
-        }
-
-        // ================= AUTH HANDLERS =================
-        async function handleAdminLogin(e) {
-            e.preventDefault();
-            const u = document.getElementById('admin-user').value.trim();
-            const p = document.getElementById('admin-pass').value.trim();
-
-            if (!u || !p) {
-                showToast('Masukkan username dan password admin.', false);
-                return;
-            }
-
-            let usersList = Array.isArray(db.users) ? db.users : [];
-            const freshUsers = (await fetchTabSafe('Users')) || (await fetchTabSafe('users'));
-            if (freshUsers) {
-                usersList = freshUsers.map(r => ({
-                    username: String(r.username || r.Username || r.user || '').trim(),
-                    password: String(r.password || r.Password || r.pass || '').trim(),
-                    role: String(r.role || r.Role || '').trim().toLowerCase(),
-                    name: String(r.name || r.nama || r.Nama || r.fullName || 'Administrator').trim()
-                }));
-                db.users = usersList;
-                saveLocal();
-            }
-
-            const matchedUser = usersList.find(x =>
-                String(x.username || x.Username || '').trim() === u &&
-                String(x.password || x.pass || x.Password || '').trim() === p
-            );
-
-            if (!matchedUser) {
-                showToast('Username atau password tidak sesuai dengan data Users DB.', false);
-                return;
-            }
-
-            const userRole = String(matchedUser.role || matchedUser.Role || '').trim().toLowerCase();
-            if (userRole !== 'admin') {
-                showToast(`Akses ditolak! Akun dengan role "${userRole || 'selain admin'}" tidak dapat masuk ke Panel Admin.`, false);
-                return;
-            }
-
-            currentUser = {
-                role: 'admin',
-                name: matchedUser.name || matchedUser.nama || matchedUser.username || 'Administrator'
-            };
-            sessionStorage.setItem('smartschool_user', JSON.stringify(currentUser));
-            updateHeaderUser();
-            openSection('admin-dashboard');
-            showToast(`Selamat datang, ${currentUser.name}!`);
-        }
-
-        function handleAttendanceLogin(e) {
-            e.preventDefault();
-            const u = document.getElementById('piket-user').value.trim();
-            const p = document.getElementById('piket-pass').value.trim();
-            const usersList = Array.isArray(db.users) ? db.users : [];
-            const matchedPiket = usersList.find(x =>
-                String(x.username || x.Username || '').trim() === u &&
-                String(x.password || x.pass || x.Password || '').trim() === p &&
-                String(x.role || x.Role || '').trim().toLowerCase() === 'piket'
-            );
-            if (matchedPiket) {
-                currentUser = { role: 'piket', name: matchedPiket.name || matchedPiket.nama || 'Petugas Piket' };
-                sessionStorage.setItem('smartschool_user', JSON.stringify(currentUser));
-                updateHeaderUser();
-                openSection('attendance');
-                showToast(`Selamat datang, ${currentUser.name}!`);
-            } else {
-                showToast('Username/password salah atau bukan akun role piket.', false);
-            }
-        }
-
-        function toggleParentAuthMode(mode) {
-            const lf = document.getElementById('parent-login-form');
-            const rf = document.getElementById('parent-reg-form');
-            const tl = document.getElementById('pauth-tab-login');
-            const tr = document.getElementById('pauth-tab-reg');
-            if (mode === 'login') {
-                lf.classList.remove('hidden'); rf.classList.add('hidden');
-                tl.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-white shadow-2xs text-slate-800';
-                tr.className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-500';
-            } else {
-                rf.classList.remove('hidden'); lf.classList.add('hidden');
-                tr.className = 'flex-1 py-2 rounded-lg text-xs font-semibold bg-white shadow-2xs text-slate-800';
-                tl.className = 'flex-1 py-2 rounded-lg text-xs font-semibold text-slate-500';
-            }
-        }
-
-        function handleParentLogin(e) {
-            e.preventDefault();
-            const sid = document.getElementById('parent-student-id').value.trim();
-            const pr = db.parents.find(x => String(x.studentId || '').trim().toLowerCase() === sid.toLowerCase());
-            const st = db.students.find(s =>
-                String(s.id || '').trim().toLowerCase() === sid.toLowerCase() ||
-                String(s.nisn || '').trim().toLowerCase() === sid.toLowerCase()
-            );
-
-            if (!pr) {
-                showToast('Akses ditolak: Belum ada akun orang tua yang terdaftar dengan ID Siswa ini. Silakan daftar terlebih dahulu di tab Daftar Baru.', false);
-                return;
-            }
-
-            const getStatus = (obj) => {
-                if (!obj) return 'aktif';
-                if (obj.status) return String(obj.status).toLowerCase();
-                return obj.active === false ? 'skorsing' : 'aktif';
-            };
-
-            const parentStatus = getStatus(pr);
-            const studentStatus = getStatus(st);
-
-            if (studentStatus === 'skorsing' || parentStatus === 'skorsing') {
-                showToast('Akses ditolak: Akun sedang dalam status SKORSING. Silakan hubungi pihak sekolah.', false);
-                return;
-            }
-            if (studentStatus === 'administrasi' || parentStatus === 'administrasi') {
-                showToast('Akses ditolak: Terdapat kendala ADMINISTRASI. Silakan hubungi bagian tata usaha/keuangan sekolah.', false);
-                return;
-            }
-
-            currentUser = { role: 'parent', name: pr.name, studentId: pr.studentId };
-            sessionStorage.setItem('smartschool_user', JSON.stringify(currentUser));
-            updateHeaderUser();
-            openSection('parent-dashboard');
-            showToast(`Selamat datang, ${pr.name}!`);
-        }
-
-        function handleParentRegister(e) {
-            e.preventDefault();
-            const name = document.getElementById('reg-p-name').value.trim();
-            const phone = document.getElementById('reg-p-phone').value.trim();
-            const sid = document.getElementById('reg-p-student-id').value.trim();
-            const studentExists = db.students.find(s => String(s.id || '').trim() === sid || String(s.nisn || '').trim() === sid);
-            if (!studentExists) {
-                showToast('ID Siswa tidak ditemukan di data Students DB.', false);
-                return;
-            }
-            const pObj = {
-                id: 'p' + Date.now(),
-                name,
-                phone,
-                studentId: sid,
-                active: true
-            };
-            db.parents.push(pObj);
-            saveLocal();
-            fetch(`${sheetBestUrl}/tabs/Parents`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(pObj)
-            }).catch(() => {});
-            showToast('Registrasi berhasil! Silakan masuk menggunakan ID Siswa.');
-            toggleParentAuthMode('login');
-            document.getElementById('parent-student-id').value = sid;
-            e.target.reset();
-        }
-
-        // ================= ADMIN DASHBOARD =================
-        function switchAdminTab(tab) {
-            document.querySelectorAll('.atab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById('atab-' + tab)?.classList.remove('hidden');
-            document.querySelectorAll('.atab-btn').forEach(btn => {
-                btn.className = 'atab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600';
-            });
-            const active = document.getElementById('atab-btn-' + tab);
-            if (active) active.className = 'atab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white';
-        }
-
-        function getCollectedSubImages() {
-            const urls = [0, 1, 2, 3]
-                .map(i => document.getElementById(`news-subimg-${i}`)?.value.trim() || '')
-                .filter(Boolean);
-            const combined = [...urls, ...uploadedNewsSubImages];
-            return combined.slice(0, 4);
-        }
-
-        async function handleSaveNews(e) {
-            e.preventDefault();
-            const editId = document.getElementById('edit-news-id').value;
-            const title = document.getElementById('news-title').value.trim();
-            const imgUrl = document.getElementById('news-image').value.trim() || uploadedNewsImage;
-            const content = document.getElementById('news-content').value.trim();
-            const subImages = getCollectedSubImages();
-            const today = new Date().toISOString().slice(0, 10);
-
-            const newsObj = {
-                id: editId || ('NEWS-' + Date.now()),
-                title,
-                category: 'Pengumuman Sekolah',
-                date: today,
-                author: currentUser?.name || 'Admin Sekolah',
-                image: imgUrl,
-                subImages,
-                content
-            };
-
-            if (editId) {
-                const idx = db.news.findIndex(n => n.id === editId);
-                if (idx !== -1) {
-                    newsObj.date = db.news[idx].date || today;
-                    newsObj.category = db.news[idx].category || newsObj.category;
-                    newsObj.author = db.news[idx].author || newsObj.author;
-                    newsObj.image = imgUrl || db.news[idx].image || '';
-                    db.news[idx] = { ...db.news[idx], ...newsObj };
-                }
-            } else {
-                db.news.unshift(newsObj);
-            }
-            saveLocal();
-            resetNewsForm();
-            renderAdminTables();
-            renderHome();
-
-            // Sesuaikan dengan header asli sheet News: id, title, category, date, author, image, content
-            // Hindari gagal POST akibat base64 gambar melebihi batas 50.000 karakter per sel Google Sheet
-            const rawImage = String(newsObj.image || '');
-            const safeImage = (rawImage.startsWith('data:') && rawImage.length > 45000)
-                ? 'https://placehold.co/800x400/e2e8f0/475569?text=Berita+Sekolah'
-                : rawImage;
-            const imageTrimmed = safeImage !== rawImage;
-
-            const safeSubImagesArr = (newsObj.subImages || []).filter(s => typeof s === 'string' && s.trim());
-            const serializedSubImages = JSON.stringify(safeSubImagesArr);
-            const subImagesTooBig = serializedSubImages.length > 48000;
-            const safeSubImagesJson = subImagesTooBig
-                ? JSON.stringify(safeSubImagesArr.filter(s => !s.startsWith('data:')))
-                : serializedSubImages;
-
-            const dbPayload = {
-                id: newsObj.id,
-                title: newsObj.title,
-                category: newsObj.category,
-                date: newsObj.date,
-                author: newsObj.author,
-                image: safeImage,
-                subImages: safeSubImagesJson,
-                content: newsObj.content
-            };
-
-            if (subImagesTooBig) {
-                showToast('Subfoto upload terlalu besar untuk 1 sel DB. Gunakan URL Cloudinary di kolom URL Subfoto 1–4.', false);
-            }
-
-            if (editId) {
-                const ok = await updateRowInSheetBest('News', ['id', 'ID'], editId, dbPayload);
-                showToast(
-                    ok
-                        ? 'Perubahan berita berhasil disimpan di aplikasi & DB!'
-                        : 'Perubahan berita tersimpan lokal (gagal update ke DB).',
-                    ok
-                );
-            } else {
-                try {
-                    let lastErr = '';
-                    let res = await fetch(`${sheetBestUrl}/tabs/News`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(dbPayload)
-                    });
-                    if (!res.ok) {
-                        lastErr = await res.text().catch(() => '');
-                        res = await fetch(`${sheetBestUrl}/tabs/news`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(dbPayload)
-                        });
-                        if (!res.ok) lastErr = await res.text().catch(() => lastErr);
-                    }
-                    if (res && res.ok) {
-                        showToast(
-                            imageTrimmed
-                                ? 'Berita masuk ke DB! (Foto upload terlalu besar, gunakan URL gambar/Cloudinary)'
-                                : 'Berita baru berhasil diterbitkan & masuk ke DB!',
-                            true
-                        );
-                    } else {
-                        const errSnippet = lastErr ? ` — ${lastErr.slice(0, 80)}` : '';
-                        showToast(`Gagal kirim ke DB (HTTP ${res?.status || '?'})${errSnippet}`, false);
-                    }
-                } catch (err) {
-                    console.error('SheetBest News POST error:', err);
-                    showToast('Berita tersimpan lokal (gagal terhubung ke DB: ' + err.message + ')', false);
+            // Sembunyikan tombol chat melayang saat sedang berada di halaman chat atau sedang ujian
+            const fabChat = document.getElementById('floating-chat-btn');
+            if (fabChat) {
+                if (sectionId === 'chat' || sectionId === 'exam-work') {
+                    fabChat.classList.add('hidden');
+                } else {
+                    fabChat.classList.remove('hidden');
                 }
             }
         }
@@ -1903,6 +2066,20 @@
                 return '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-semibold">Skorsing</span>';
             }
             return '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Aktif</span>';
+        }
+
+        function switchAdminTab(tab) {
+            document.querySelectorAll('.atab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('atab-' + tab);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.atab-btn').forEach(btn => {
+                btn.className = 'atab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600';
+            });
+            const activeBtn = document.getElementById('atab-btn-' + tab);
+            if (activeBtn) {
+                activeBtn.className = 'atab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white';
+            }
         }
 
         function renderAdminTables() {
@@ -2037,6 +2214,14 @@
                     `;
                 }).join('') || `<p class="text-xs text-slate-400">Belum ada paket ujian yang dibuat oleh guru.</p>`;
             }
+        }
+
+        function getHomeroomStudents() {
+            const hrClass = String(currentUser?.homeroom || '').trim().toLowerCase();
+            if (!hrClass) return [];
+            return (db.students || []).filter((s) => {
+                return String(s.className || '').trim().toLowerCase() === hrClass;
+            });
         }
 
         function renderTeacherDashboard() {
@@ -2769,29 +2954,14 @@
                     true
                 );
             } else {
-                try {
-                    let res = await fetch(`${sheetBestUrl}/tabs/Exams`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(dbPayload)
-                    });
-                    if (!res.ok) {
-                        res = await fetch(`${sheetBestUrl}/tabs/exams`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(dbPayload)
-                        });
-                    }
-                    showToast(
-                        res.ok
-                            ? `Paket ujian "${examObj.title}" (${validQuestions.length} soal) berhasil dipublikasikan & masuk ke DB!`
-                            : `Paket ujian "${examObj.title}" berhasil dipublikasikan di aplikasi!`,
-                        true
-                    );
-                } catch (err) {
-                    console.error('SheetBest Exams POST error:', err);
-                    showToast(`Paket ujian "${examObj.title}" berhasil dipublikasikan di aplikasi!`, true);
-                }
+                const result = await gasPost('insert', 'Exams', dbPayload);
+                const ok = Boolean(result && result.ok);
+                showToast(
+                    ok
+                        ? `Paket ujian "${examObj.title}" (${validQuestions.length} soal) berhasil dipublikasikan & masuk ke DB!`
+                        : `Paket ujian "${examObj.title}" berhasil dipublikasikan di aplikasi!`,
+                    true
+                );
             }
         }
 
@@ -2953,90 +3123,115 @@
             showToast(`Selamat datang di ruang ujian, ${currentUser.name}!`);
         }
 
-        function isStudentAllowedForExam(exam, studentClass) {
-            const rawClasses = String(exam?.classes || '').trim();
-            if (!rawClasses || rawClasses.toLowerCase() === 'semua kelas' || rawClasses.toLowerCase() === 'all') {
-                return true;
+        function handleStudentLogin(e) {
+            e.preventDefault();
+            const sid = document.getElementById('student-id-input')?.value.trim() || '';
+            if (!sid) {
+                showToast('Masukkan ID Siswa terlebih dahulu.', false);
+                return;
             }
-            const allowedList = rawClasses
-                .split(/[,;/]+/)
-                .map(c => c.trim().toLowerCase().replace(/\s+/g, ' '))
-                .filter(Boolean);
-            const normalizedStudentClass = String(studentClass || '').trim().toLowerCase().replace(/\s+/g, ' ');
-            if (!normalizedStudentClass) return false;
-            return allowedList.includes(normalizedStudentClass);
+            const st = (db.students || []).find(s =>
+                String(s.id || '').trim().toLowerCase() === sid.toLowerCase() ||
+                String(s.nisn || '').trim().toLowerCase() === sid.toLowerCase()
+            );
+            if (!st) {
+                showToast(`ID Siswa "${sid}" tidak ditemukan di database.`, false);
+                return;
+            }
+            const status = String(st.status || (st.active === false ? 'skorsing' : 'aktif')).toLowerCase();
+            if (status === 'skorsing') {
+                showToast('Akses ditolak: Akun siswa sedang dalam status SKORSING.', false);
+                return;
+            }
+            if (status === 'administrasi') {
+                showToast('Akses ditolak: Terdapat kendala ADMINISTRASI. Hubungi pihak sekolah.', false);
+                return;
+            }
+            currentUser = {
+                role: 'student',
+                id: st.id || st.nisn,
+                studentId: st.id || st.nisn,
+                name: st.name || 'Siswa',
+                className: st.className || ''
+            };
+            sessionStorage.setItem('smartschool_user', JSON.stringify(currentUser));
+            updateHeaderUser();
+            updateNavNotifications();
+            openSection('student-dashboard');
+            showToast(`Selamat datang di Portal Siswa, ${currentUser.name}!`);
         }
 
-        function renderExams() {
-            const list = document.getElementById('exam-list');
-            const welcome = document.getElementById('exam-student-welcome');
-            if (welcome && currentUser && currentUser.role === 'student') {
-                welcome.textContent = `Peserta: ${currentUser.name} (${currentUser.className || '-'}) • ID: ${currentUser.studentId || currentUser.id}`;
-            } else if (welcome) {
-                welcome.textContent = 'Daftar paket ujian yang tersedia untuk siswa.';
+        function switchStudentTab(tab) {
+            document.querySelectorAll('.stab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('stab-' + tab);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.stab-btn').forEach(btn => {
+                btn.className = 'stab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            });
+            const activeBtn = document.getElementById('stab-btn-' + tab);
+            if (activeBtn) {
+                activeBtn.className = 'stab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition';
             }
-            if (!list) return;
-            const allExams = Array.isArray(db.exams) ? db.exams : [];
-            const isStudent = currentUser && currentUser.role === 'student';
-            const exams = isStudent
-                ? allExams.filter(ex => isStudentAllowedForExam(ex, currentUser.className))
-                : allExams;
-            const studentId = String(currentUser?.studentId || currentUser?.id || '').trim();
-            list.innerHTML = exams.map(ex => {
-                const qCount = Array.isArray(ex.questions) ? ex.questions.length : 0;
-                const isDoneByTeacher = ex.status === 'selesai';
-                const alreadySubmitted = (db.examResults || []).some(
-                    r => r.examId === ex.id && String(r.studentId) === studentId
-                );
-                return `
-                    <div class="bg-white rounded-2xl border ${alreadySubmitted || isDoneByTeacher ? 'border-slate-200 bg-slate-50/70' : 'border-indigo-100'} p-4 flex flex-col justify-between gap-3 hover:shadow-sm transition">
-                        <div>
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${ex.subject || 'Umum'}</span>
-                                <span class="text-[11px] text-slate-500 font-medium"><i class="fa-regular fa-clock mr-1"></i>${ex.duration || 60} menit</span>
-                            </div>
-                            <h3 class="text-sm font-bold text-slate-800">${ex.title || 'Paket Ujian'}</h3>
-                            <p class="text-[11px] text-slate-500 mt-1">Kelas: ${ex.classes || 'Semua Kelas'} • ${qCount} soal</p>
-                        </div>
-                        ${alreadySubmitted ? `
-                            <div class="w-full py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold text-center">
-                                <i class="fa-solid fa-circle-check mr-1.5"></i>Sudah Dikerjakan (Tidak Aktif)
-                            </div>
-                        ` : isDoneByTeacher ? `
-                            <div class="w-full py-2 rounded-xl bg-slate-200 text-slate-600 text-xs font-semibold text-center">
-                                <i class="fa-solid fa-lock mr-1.5"></i>Ujian Telah Ditutup
-                            </div>
-                        ` : `
-                            <button type="button" onclick="startExamWork('${ex.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
-                                <i class="fa-solid fa-play mr-1.5"></i>Mulai Ujian
-                            </button>
-                        `}
+        }
+
+        function renderStudentDashboard() {
+            const sid = String(currentUser?.studentId || currentUser?.id || '').trim();
+            const st = (db.students || []).find(s => String(s.nisn || s.id) === sid || String(s.id) === sid);
+            const w = document.getElementById('student-welcome');
+            if (w && currentUser) {
+                w.textContent = `Halo ${currentUser.name} • Kelas: ${st?.className || currentUser.className || '-'} • ID: ${sid || '-'}`;
+            }
+
+            const myAtt = (db.attendance || []).filter(a => !sid || String(a.studentId) === sid);
+            const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setTxt('student-att-hadir', myAtt.filter(a => a.status === 'Hadir').length);
+            setTxt('student-att-izin', myAtt.filter(a => a.status === 'Izin').length);
+            setTxt('student-att-alfa', myAtt.filter(a => a.status === 'Alfa').length);
+
+            const attList = document.getElementById('student-attendance-list');
+            if (attList) {
+                attList.innerHTML = myAtt.slice(0, 30).map(a => `
+                    <div class="py-2 flex items-center justify-between">
+                        <span class="text-slate-600">${a.date || '-'} ${a.time || ''}</span>
+                        <span class="font-semibold ${a.status === 'Hadir' ? 'text-emerald-600' : a.status === 'Izin' ? 'text-amber-600' : 'text-rose-600'}">${a.status}</span>
                     </div>
-                `;
-            }).join('') || `<p class="text-sm text-slate-400 col-span-full">Belum ada paket ujian yang tersedia.</p>`;
-        }
-
-        // ================= HALAMAN KERJA SISWA, TIMER & ANTI-CURANG =================
-        let activeExam = null;
-        let examTimerInterval = null;
-        let examTimeLeftSec = 0;
-        let examCheatCount = 0;
-        const MAX_CHEAT_WARNINGS = 3;
-        let isExamRunning = false;
-
-        function handleAntiCheatViolation() {
-            if (!isExamRunning) return;
-            examCheatCount++;
-            const badge = document.getElementById('work-cheat-badge');
-            if (badge) {
-                badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i>Pelanggaran: ${examCheatCount}/${MAX_CHEAT_WARNINGS}`;
-                badge.className = 'text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200';
+                `).join('') || `<p class="py-3 text-slate-400 text-center">Belum ada riwayat absen.</p>`;
             }
-            if (examCheatCount >= MAX_CHEAT_WARNINGS) {
-                showToast('Batas pelanggaran anti-curang tercapai! Ujian otomatis dikumpulkan.', false);
-                finalizeExamSubmission('anti_cheat');
-            } else {
-                showToast(`Peringatan Anti-Curang (${examCheatCount}/${MAX_CHEAT_WARNINGS}): Jangan keluar dari halaman ujian!`, false);
+
+            const myGrades = (db.grades || []).filter(g => !sid || String(g.studentId) === sid);
+            const gradesEl = document.getElementById('student-grades-list');
+            if (gradesEl) {
+                gradesEl.innerHTML = myGrades.map(g => `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-slate-800">${g.subject}</div>
+                            <div class="text-[10px] text-slate-400">${g.semester || ''}</div>
+                        </div>
+                        <span class="text-base font-bold text-indigo-600">${g.score}</span>
+                    </div>
+                `).join('') || `<p class="py-2 text-slate-400">Belum ada data nilai.</p>`;
+            }
+
+            const myReports = (db.reports || []).filter(r => !sid || String(r.studentId) === sid);
+            const reportsEl = document.getElementById('student-reports-list');
+            if (reportsEl) {
+                reportsEl.innerHTML = myReports.map(r => `
+                    <div class="p-3 rounded-xl bg-rose-50/50 border border-rose-100 flex flex-wrap items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-semibold text-slate-800 truncate"><i class="fa-solid fa-file-pdf text-rose-500 mr-1.5"></i>${r.title || r.semester || 'Rapor PDF'}</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">${r.teacherName || 'Wali Kelas'} • ${r.date || ''} • ${r.fileName || 'rapor.pdf'}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="viewReport('${r.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">
+                                <i class="fa-solid fa-eye mr-1"></i>Lihat
+                            </button>
+                            <a href="${r.fileData}" download="${r.fileName || 'rapor.pdf'}" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold transition">
+                                <i class="fa-solid fa-download mr-1"></i>Unduh PDF
+                            </a>
+                        </div>
+                    </div>
+                `).join('') || `<p class="py-2 text-slate-400">Belum ada rapor PDF dari wali kelas.</p>`;
             }
         }
 
@@ -3046,6 +3241,81 @@
 
         function onExamWindowBlur() {
             if (isExamRunning) handleAntiCheatViolation();
+        }
+
+        function isStudentAllowedForExam(exam, studentClass) {
+            const rawClasses = String(exam?.classes || '').trim().toLowerCase();
+            if (!rawClasses || rawClasses === 'semua' || rawClasses === 'semua kelas' || rawClasses === 'all') {
+                return true;
+            }
+            const allowedList = rawClasses.split(/[,;/]+/).map(c => c.trim()).filter(Boolean);
+            const cls = String(studentClass || '').trim().toLowerCase();
+            return cls ? allowedList.includes(cls) : false;
+        }
+
+        function renderExams() {
+            const list = document.getElementById('exam-list');
+            const welcome = document.getElementById('exam-student-welcome');
+            if (welcome && currentUser) {
+                welcome.textContent = `Peserta: ${currentUser.name || 'Siswa'} • Kelas: ${currentUser.className || '-'} • ID: ${currentUser.studentId || currentUser.id || '-'}`;
+            }
+            if (!list) return;
+
+            const studentId = String(currentUser?.studentId || currentUser?.id || '').trim();
+            const studentClass = String(currentUser?.className || '').trim();
+            const exams = Array.isArray(db.exams) ? db.exams : [];
+
+            if (exams.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 col-span-full py-6 text-center">Belum ada paket ujian yang tersedia saat ini.</p>`;
+                return;
+            }
+
+            list.innerHTML = exams.map(ex => {
+                const qCount = Array.isArray(ex.questions) ? ex.questions.length : 0;
+                const isDoneByTeacher = String(ex.status || 'aktif').toLowerCase() === 'selesai';
+                const alreadySubmitted = studentId && (db.examResults || []).some(
+                    r => r.examId === ex.id && String(r.studentId || '').trim() === studentId
+                );
+                const allowed = !currentUser || currentUser.role !== 'student' || isStudentAllowedForExam(ex, studentClass);
+                const disabled = isDoneByTeacher || alreadySubmitted || !allowed;
+
+                let statusBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Aktif</span>`;
+                let btnLabel = `<i class="fa-solid fa-play mr-1.5"></i>Mulai Ujian`;
+                if (alreadySubmitted) {
+                    statusBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Sudah Dikerjakan</span>`;
+                    btnLabel = `Sudah Dikerjakan (Tidak Aktif)`;
+                } else if (isDoneByTeacher) {
+                    statusBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Selesai</span>`;
+                    btnLabel = `Ujian Telah Berakhir`;
+                } else if (!allowed) {
+                    statusBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Kelas Lain</span>`;
+                    btnLabel = `Bukan untuk Kelas ${studentClass || '-'}`;
+                }
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3 card-hover">
+                        <div class="space-y-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="text-sm font-bold text-slate-800">${ex.title || 'Paket Ujian'}</h3>
+                                ${statusBadge}
+                            </div>
+                            <div class="text-xs text-slate-500">
+                                <div><i class="fa-solid fa-book-open text-indigo-400 mr-1.5 w-4"></i>${ex.subject || '-'}</div>
+                                <div><i class="fa-solid fa-users text-indigo-400 mr-1.5 w-4"></i>Kelas: ${ex.classes || 'Semua Kelas'}</div>
+                                <div><i class="fa-regular fa-clock text-indigo-400 mr-1.5 w-4"></i>${ex.duration || 60} menit • ${qCount} soal</div>
+                            </div>
+                        </div>
+                        <button type="button" ${disabled ? 'disabled' : `onclick="startExamWork('${ex.id}')"`}
+                            class="w-full py-2.5 rounded-xl text-xs font-semibold transition ${
+                                disabled
+                                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                            }">
+                            ${btnLabel}
+                        </button>
+                    </div>
+                `;
+            }).join('');
         }
 
         function startExamWork(examId) {
@@ -3668,10 +3938,12 @@
             const btn = document.getElementById('btn-toggle-camera');
             if (wrapper) wrapper.classList.add('hidden');
             if (btn) btn.innerHTML = `<i class="fa-solid fa-camera"></i> <span class="hidden sm:inline">Kamera</span>`;
-            if (html5QrScanner) {
-                html5QrScanner.stop().then(() => {
-                    html5QrScanner.clear();
-                }).catch(() => {});
+            if (html5QrScanner && html5QrScanner.isScanning) {
+                try {
+                    html5QrScanner.stop().then(() => {
+                        html5QrScanner.clear();
+                    }).catch(() => {});
+                } catch (e) {}
             }
         }
 
@@ -3744,10 +4016,12 @@
             if (wrapper) wrapper.classList.add('hidden');
             if (btn) btn.innerHTML = `<i class="fa-solid fa-qrcode"></i> <span class="hidden sm:inline">Scan</span>`;
             const scanner = loginQrScanners[type];
-            if (scanner) {
-                scanner.stop().then(() => {
-                    scanner.clear();
-                }).catch(() => {});
+            if (scanner && scanner.isScanning) {
+                try {
+                    scanner.stop().then(() => {
+                        scanner.clear();
+                    }).catch(() => {});
+                } catch (e) {}
             }
         }
 
@@ -3993,36 +4267,37 @@
 
         async function fetchTabSafe(tabName) {
             try {
-                const res = await fetch(`${sheetBestUrl}/tabs/${encodeURIComponent(tabName)}`);
-                if (!res.ok) return null;
+                const res = await fetch(`${gasWebAppUrl}?sheet=${encodeURIComponent(tabName)}&_t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow',
+                    cache: 'no-store'
+                });
+                if (!res.ok) {
+                    console.warn(`GAS GET ${tabName} HTTP ${res.status}`);
+                    return null;
+                }
                 const data = await res.json();
-                return Array.isArray(data) && data.length > 0 ? data : null;
-            } catch {
+                if (data && data.error) {
+                    console.warn(`GAS GET ${tabName} error:`, data.error);
+                    return null;
+                }
+                return Array.isArray(data) ? data : null;
+            } catch (err) {
+                console.warn(`GAS GET ${tabName} gagal:`, err.message);
                 return null;
             }
         }
 
         async function syncAllFromSheetBest(silent = false) {
+            if (isSyncing) return;
+            isSyncing = true;
             const icon = document.getElementById('sync-icon');
             if (!silent && icon) icon.classList.add('fa-spin');
             if (!silent) updateDbBadge(null);
 
-            if (!sheetBestUrl || sheetBestUrl.includes('0000-0000-0000-000000000000')) {
-                updateDbBadge(false);
-                if (icon) icon.classList.remove('fa-spin');
-                renderHome();
-                renderAdminTables();
-                if (!silent) showToast('URL SheetBest belum diatur. Menggunakan data lokal.', false);
-                return;
-            }
-
             try {
-                const mainRes = await fetch(sheetBestUrl);
-                if (!mainRes.ok) throw new Error('HTTP ' + mainRes.status);
-                await mainRes.json();
-
                 let syncedCount = 0;
-                const [users, teachers, students, parents, news, exams, examResults, attendance, notesTab, teacherNotesTab, reports] = await Promise.all([
+                const [users, teachers, students, parents, news, exams, examResults, attendance, notesTab, teacherNotesTab, reports, chats] = await Promise.all([
                     fetchTabSafe('Users'),
                     fetchTabSafe('Teachers'),
                     fetchTabSafe('Students'),
@@ -4033,9 +4308,18 @@
                     fetchTabSafe('Attendance'),
                     fetchTabSafe('Notes'),
                     fetchTabSafe('TeacherNotes'),
-                    fetchTabSafe('Reports')
+                    fetchTabSafe('Reports'),
+                    fetchTabSafe('Chats')
                 ]);
                 const notes = notesTab || teacherNotesTab;
+                const anyConnected = [users, teachers, students, parents, news, exams, examResults, attendance, notes, reports, chats].some(t => Array.isArray(t));
+                if (!anyConnected) {
+                    updateDbBadge(false);
+                    if (!silent) showToast('Gagal terhubung ke Google Apps Script Web App. Pastikan "Who has access" disetel ke Anyone.', false);
+                    return;
+                }
+                quotaExceeded = false;
+
                 if (users) {
                     db.users = users.map(r => ({
                         username: String(r.username || r.Username || r.user || '').trim(),
@@ -4212,41 +4496,450 @@
                     })).filter(r => r.studentId || r.fileData);
                     syncedCount++;
                 }
+                if (chats) {
+                    db.chats = chats.map((r, i) => ({
+                        id: String(r.id || r.ID || ('MSG-' + i)),
+                        room: String(r.room || 'Umum'),
+                        senderId: String(r.senderId || ''),
+                        senderName: String(r.senderName || 'Pengguna'),
+                        senderRole: String(r.senderRole || 'Siswa'),
+                        type: String(r.type || 'text'),
+                        message: String(r.message || ''),
+                        mediaUrl: String(r.mediaUrl || ''),
+                        timestamp: String(r.timestamp || '')
+                    }));
+                    syncedCount++;
+                }
 
                 saveLocal();
                 updateDbBadge(true);
                 if (!silent) {
                     showToast(
                         syncedCount > 0
-                            ? `Berhasil menarik ${syncedCount} tabel dari SheetBest DB!`
-                            : 'Terhubung ke SheetBest DB!'
+                            ? `Berhasil menarik ${syncedCount} tabel dari Google Apps Script DB!`
+                            : 'Terhubung ke Google Apps Script DB!'
                     );
                 }
             } catch (err) {
-                console.error('Sync DB error:', err);
+                console.warn('Sync DB warning:', err.message);
                 updateDbBadge(false);
-                if (!silent) showToast('Gagal terhubung ke DB: ' + err.message, false);
+                if (!silent) showToast('Mode Offline (Data Lokal) — Web App belum dapat dijangkau.', false);
             } finally {
+                isSyncing = false;
                 if (icon) icon.classList.remove('fa-spin');
                 renderHome();
                 renderAdminTables();
-                // Segarkan otomatis tampilan halaman yang sedang aktif tanpa perlu refresh tab
-                const activeSec = document.querySelector('main > section:not(.hidden)');
-                if (activeSec) {
-                    const id = activeSec.id;
-                    if (id === 'section-teacher-dashboard') {
-                        renderTeacherExamList();
-                        renderTeacherNotesHistory();
-                        renderTeacherReports();
-                    } else if (id === 'section-parent-dashboard') {
-                        renderParentDashboard();
-                    } else if (id === 'section-attendance') {
-                        renderAttendance();
-                    } else if (id === 'section-exam') {
-                        renderExams();
+                updateNavNotifications();
+            }
+        }
+
+        function setBadgeElement(elId, diff) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            if (diff > 0) {
+                el.textContent = diff > 99 ? '99+' : String(diff);
+                el.classList.remove('hidden');
+            } else {
+                el.textContent = '0';
+                el.classList.add('hidden');
+            }
+            if (elId === 'badge-nav-chat') {
+                const fabEl = document.getElementById('badge-fab-chat');
+                if (fabEl) {
+                    if (diff > 0) {
+                        fabEl.textContent = diff > 99 ? '99+' : String(diff);
+                        fabEl.classList.remove('hidden');
+                    } else {
+                        fabEl.textContent = '0';
+                        fabEl.classList.add('hidden');
                     }
                 }
             }
+        }
+
+        function getNavSeenKey() {
+            const uid = currentUser ? String(currentUser.id || currentUser.studentId || currentUser.username || currentUser.role || 'user') : 'guest';
+            return `smartschool_nav_seen_${uid}`;
+        }
+
+        function getNavSeenState() {
+            try {
+                return JSON.parse(localStorage.getItem(getNavSeenKey()) || '{}') || {};
+            } catch {
+                return {};
+            }
+        }
+
+        function getNavItemCounts() {
+            if (!currentUser) {
+                return { chat: 0, student: 0, parent: 0 };
+            }
+            const sid = String(currentUser.studentId || (currentUser.role === 'student' ? currentUser.id : '') || '').trim();
+            const chatCount = (db.chats || []).length;
+            const myGradesCount = sid ? (db.grades || []).filter(g => String(g.studentId || '') === sid).length : 0;
+            const myReportsCount = sid ? (db.reports || []).filter(r => String(r.studentId || '') === sid).length : 0;
+            const myAttCount = sid ? (db.attendance || []).filter(a => String(a.studentId || '') === sid).length : 0;
+            const myNotesCount = sid ? (db.notes || []).filter(n => String(n.studentId || '') === sid).length : 0;
+            return {
+                chat: chatCount,
+                student: myGradesCount + myReportsCount + myAttCount,
+                parent: myGradesCount + myReportsCount + myAttCount + myNotesCount
+            };
+        }
+
+        function markNavAsSeen(navKey) {
+            if (!currentUser) return;
+            const counts = getNavItemCounts();
+            const seen = getNavSeenState();
+            if (navKey in counts) {
+                seen[navKey] = counts[navKey];
+                try {
+                    localStorage.setItem(getNavSeenKey(), JSON.stringify(seen));
+                } catch {}
+            }
+            updateNavNotifications();
+        }
+
+        function updateNavNotifications() {
+            if (!currentUser) {
+                setBadgeElement('badge-nav-chat', 0);
+                setBadgeElement('badge-nav-student', 0);
+                setBadgeElement('badge-nav-parent', 0);
+                return;
+            }
+            const counts = getNavItemCounts();
+            const seen = getNavSeenState();
+            setBadgeElement('badge-nav-chat', Math.max(0, counts.chat - (Number(seen.chat) || 0)));
+            setBadgeElement('badge-nav-student', Math.max(0, counts.student - (Number(seen.student) || 0)));
+            setBadgeElement('badge-nav-parent', Math.max(0, counts.parent - (Number(seen.parent) || 0)));
+        }
+
+        function renderHome() {
+            const setTxt = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            setTxt('stat-students', (db.students || []).length);
+            setTxt('stat-teachers', (db.teachers || []).length);
+            setTxt('stat-exams', (db.exams || []).length);
+            setTxt('stat-news', (db.news || []).length);
+
+            const newsList = document.getElementById('home-news-list');
+            if (!newsList) return;
+            const items = Array.isArray(db.news) ? db.news : [];
+            if (items.length === 0) {
+                newsList.innerHTML = `<p class="text-xs text-slate-400 col-span-full py-4 text-center">Belum ada berita atau pengumuman terbaru.</p>`;
+                return;
+            }
+            newsList.innerHTML = items.map(n => {
+                const imgSrc = normalizeImageUrl(n.image || '');
+                return `
+                    <article onclick="openNewsDetail && openNewsDetail('${n.id}')" class="bg-white rounded-2xl border border-slate-200 overflow-hidden card-hover cursor-pointer flex flex-col">
+                        ${imgSrc
+                            ? `<img src="${imgSrc}" alt="${n.title || 'Berita'}" onerror="this.src='https://placehold.co/600x340/eef2ff/4f46e5?text=SmakreHub'" class="w-full h-40 object-cover bg-slate-100">`
+                            : `<div class="w-full h-40 bg-gradient-to-br from-indigo-50 to-blue-50 flex items-center justify-center text-indigo-300"><i class="fa-solid fa-newspaper text-3xl"></i></div>`
+                        }
+                        <div class="p-4 flex-1 flex flex-col gap-1.5">
+                            <div class="text-[10px] font-semibold text-indigo-600">${n.date || ''}</div>
+                            <h4 class="text-sm font-bold text-slate-800 line-clamp-2">${n.title || 'Tanpa Judul'}</h4>
+                            <p class="text-xs text-slate-500 line-clamp-3 mt-0.5">${n.content || ''}</p>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ================= FITUR CHAT & RUANG SOSIAL =================
+        let newChatScanner = null;
+        let newChatScanBusy = false;
+
+        function getChatGroupsForUser() {
+            const groups = [{ id: 'Umum', name: 'Ruang Umum Sekolah', subtitle: 'Diskusi seluruh warga sekolah', avatar: '#' }];
+            if (!currentUser) return groups;
+            if (currentUser.role === 'student' && currentUser.className) {
+                groups.push({ id: `KELAS_${currentUser.className}`, name: `Kelas ${currentUser.className}`, subtitle: 'Grup khusus kelas Anda', avatar: 'K' });
+            } else if (currentUser.role === 'teacher' && currentUser.homeroom) {
+                groups.push({ id: `KELAS_${currentUser.homeroom}`, name: `Kelas ${currentUser.homeroom}`, subtitle: 'Grup kelas binaan Anda', avatar: 'K' });
+            } else if (currentUser.role === 'admin' || currentUser.role === 'teacher') {
+                const classSet = new Set((db.students || []).map(s => String(s.className || '').trim()).filter(Boolean));
+                Array.from(classSet).sort().forEach(cls => {
+                    groups.push({ id: `KELAS_${cls}`, name: `Kelas ${cls}`, subtitle: `Grup kelas ${cls}`, avatar: 'K' });
+                });
+            }
+            return groups;
+        }
+
+        function buildDmRoomId(idA, idB) {
+            const sorted = [String(idA || '').trim(), String(idB || '').trim()].sort();
+            return `DM_${sorted[0]}_${sorted[1]}`;
+        }
+
+        function renderChatSidebar() {
+            const groupsEl = document.getElementById('chat-groups-list');
+            const dmEl = document.getElementById('chat-dm-list');
+            const search = String(document.getElementById('chat-sidebar-search')?.value || '').trim().toLowerCase();
+
+            if (groupsEl) {
+                const groups = getChatGroupsForUser().filter(g => !search || g.name.toLowerCase().includes(search));
+                groupsEl.innerHTML = groups.map(g => {
+                    const active = currentChatRoom === g.id;
+                    return `
+                        <button type="button" onclick="openChatRoom('${g.id}', '${g.name.replace(/'/g, "\\'")}', '${g.subtitle.replace(/'/g, "\\'")}', '${g.avatar}')"
+                            class="w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-left transition ${active ? 'bg-indigo-100 text-indigo-800' : 'hover:bg-slate-200/70 text-slate-700'}">
+                            <span class="w-7 h-7 rounded-full ${active ? 'bg-indigo-600 text-white' : 'bg-indigo-100 text-indigo-700'} flex items-center justify-center text-xs font-bold shrink-0">${g.avatar}</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-semibold truncate">${g.name}</div>
+                                <div class="text-[10px] text-slate-400 truncate">${g.subtitle}</div>
+                            </div>
+                        </button>
+                    `;
+                }).join('') || `<p class="px-2 text-[11px] text-slate-400">Tidak ada grup.</p>`;
+            }
+
+            if (dmEl) {
+                const myId = String(currentUser?.id || currentUser?.studentId || currentUser?.username || '').trim();
+                const dmMap = new Map();
+                (db.chats || []).forEach(m => {
+                    const room = String(m.room || '');
+                    if (!room.startsWith('DM_')) return;
+                    const parts = room.slice(3).split('_');
+                    if (parts.length < 2) return;
+                    if (!myId || (parts[0] !== myId && parts[1] !== myId)) return;
+                    const otherId = parts[0] === myId ? parts[1] : parts[0];
+                    if (!dmMap.has(room)) {
+                        const st = (db.students || []).find(s => String(s.id || s.nisn).trim() === otherId);
+                        const tc = (db.teachers || []).find(t => String(t.id || t.nip).trim() === otherId);
+                        const name = st?.name || tc?.name || (m.senderId === otherId ? m.senderName : otherId);
+                        dmMap.set(room, { id: room, otherId, name, lastMsg: m.message || (m.type === 'image' ? 'Mengirim gambar' : ''), role: st ? 'Siswa' : tc ? 'Guru' : 'Pengguna' });
+                    }
+                });
+                const dms = Array.from(dmMap.values()).filter(d => !search || d.name.toLowerCase().includes(search) || d.otherId.toLowerCase().includes(search));
+                dmEl.innerHTML = dms.map(d => {
+                    const active = currentChatRoom === d.id;
+                    const initial = String(d.name || 'U').charAt(0).toUpperCase();
+                    return `
+                        <button type="button" onclick="openChatRoom('${d.id}', '${d.name.replace(/'/g, "\\'")}', '${d.role} • ID: ${d.otherId}', '${initial}')"
+                            class="w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-left transition ${active ? 'bg-indigo-100 text-indigo-800' : 'hover:bg-slate-200/70 text-slate-700'}">
+                            <span class="w-7 h-7 rounded-full ${active ? 'bg-indigo-600 text-white' : 'bg-emerald-100 text-emerald-700'} flex items-center justify-center text-xs font-bold shrink-0">${initial}</span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-semibold truncate">${d.name}</div>
+                                <div class="text-[10px] text-slate-400 truncate">${d.lastMsg || d.role}</div>
+                            </div>
+                        </button>
+                    `;
+                }).join('') || `<p class="px-2 text-[11px] text-slate-400">Belum ada riwayat DM.</p>`;
+            }
+        }
+
+        function openChatRoom(roomId, title, subtitle, avatar = '#') {
+            currentChatRoom = roomId;
+            activeChatMeta = { roomId, title, subtitle, avatar };
+            document.getElementById('chat-empty-state')?.classList.add('hidden');
+            document.getElementById('chat-active-header')?.classList.remove('hidden');
+            document.getElementById('chat-messages-list')?.classList.remove('hidden');
+            document.getElementById('chat-input-form')?.classList.remove('hidden');
+            const titleEl = document.getElementById('chat-active-title');
+            const subEl = document.getElementById('chat-active-subtitle');
+            const avEl = document.getElementById('chat-active-avatar');
+            if (titleEl) titleEl.textContent = title || roomId;
+            if (subEl) subEl.textContent = subtitle || '';
+            if (avEl) avEl.textContent = avatar || '#';
+            renderChatSidebar();
+            renderChatMessages();
+        }
+
+        function renderChatMessages() {
+            const list = document.getElementById('chat-messages-list');
+            if (!list) return;
+            if (!currentChatRoom) {
+                document.getElementById('chat-empty-state')?.classList.remove('hidden');
+                document.getElementById('chat-active-header')?.classList.add('hidden');
+                list.classList.add('hidden');
+                document.getElementById('chat-input-form')?.classList.add('hidden');
+                return;
+            }
+            const myId = String(currentUser?.id || currentUser?.studentId || currentUser?.username || '').trim();
+            const msgs = (db.chats || []).filter(m => String(m.room || 'Umum') === currentChatRoom);
+            if (msgs.length === 0) {
+                list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Belum ada pesan di ruang ini. Mulai percakapan sekarang!</p>`;
+                return;
+            }
+            list.innerHTML = msgs.map(m => {
+                const isMe = myId && String(m.senderId || '').trim() === myId;
+                const mediaHtml = m.mediaUrl ? `<img src="${m.mediaUrl}" class="max-w-[240px] rounded-xl border border-slate-200 mt-1.5" onerror="this.style.display='none'">` : '';
+                return `
+                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                        <div class="text-[10px] text-slate-400 mb-0.5 px-1">${m.senderName || 'Pengguna'} • ${m.senderRole || ''} ${m.timestamp ? '• ' + m.timestamp : ''}</div>
+                        <div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-xs shadow-2xs ${isMe ? 'bg-indigo-600 text-white rounded-tr-xs' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-xs'}">
+                            ${m.message ? `<div class="whitespace-pre-wrap break-words">${m.message}</div>` : ''}
+                            ${mediaHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            list.scrollTop = list.scrollHeight;
+        }
+
+        function openNewChatModal() {
+            document.getElementById('new-chat-modal')?.classList.remove('hidden');
+            const inp = document.getElementById('new-chat-search');
+            if (inp) { inp.value = ''; inp.focus(); }
+        }
+
+        function closeNewChatModal() {
+            stopNewChatScanner();
+            document.getElementById('new-chat-modal')?.classList.add('hidden');
+        }
+
+        function openDirectChatByExactId(rawId) {
+            const targetId = String(rawId || '').trim();
+            if (!targetId) return false;
+            const st = (db.students || []).find(s => String(s.id || '').trim().toLowerCase() === targetId.toLowerCase() || String(s.nisn || '').trim().toLowerCase() === targetId.toLowerCase());
+            const tc = (db.teachers || []).find(t => String(t.id || '').trim().toLowerCase() === targetId.toLowerCase() || String(t.nip || '').trim().toLowerCase() === targetId.toLowerCase());
+            const target = st || tc;
+            if (!target) {
+                showToast(`ID "${targetId}" tidak ditemukan di data Siswa maupun Guru.`, false);
+                return false;
+            }
+            const resolvedId = String(st ? (st.id || st.nisn) : (tc.id || tc.nip)).trim();
+            const myId = String(currentUser?.id || currentUser?.studentId || currentUser?.username || 'guest').trim();
+            if (resolvedId === myId) {
+                showToast('Tidak dapat memulai chat dengan akun Anda sendiri.', false);
+                return false;
+            }
+            const roomId = buildDmRoomId(myId, resolvedId);
+            const roleLabel = st ? `Siswa ${st.className || ''}` : 'Guru';
+            closeNewChatModal();
+            openChatRoom(roomId, target.name || resolvedId, `${roleLabel} • ID: ${resolvedId}`, String(target.name || 'U').charAt(0).toUpperCase());
+            showToast(`Membuka chat pribadi dengan ${target.name || resolvedId}.`);
+            return true;
+        }
+
+        function handleStartChatById(e) {
+            e.preventDefault();
+            const val = document.getElementById('new-chat-search')?.value || '';
+            openDirectChatByExactId(val);
+        }
+
+        function toggleNewChatScanner() {
+            const wrapper = document.getElementById('new-chat-scanner-wrapper');
+            if (wrapper && wrapper.classList.contains('hidden')) startNewChatScanner();
+            else stopNewChatScanner();
+        }
+
+        function startNewChatScanner() {
+            const wrapper = document.getElementById('new-chat-scanner-wrapper');
+            if (typeof Html5Qrcode === 'undefined') {
+                showToast('Library scanner kamera gagal dimuat.', false);
+                return;
+            }
+            wrapper?.classList.remove('hidden');
+            newChatScanBusy = false;
+            if (!newChatScanner) newChatScanner = new Html5Qrcode('new-chat-qr-reader');
+            newChatScanner.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 220, height: 140 } },
+                (decodedText) => {
+                    if (newChatScanBusy) return;
+                    const code = String(decodedText || '').trim();
+                    if (!code) return;
+                    newChatScanBusy = true;
+                    stopNewChatScanner();
+                    openDirectChatByExactId(code);
+                },
+                () => {}
+            ).catch(() => {
+                showToast('Tidak dapat mengakses kamera.', false);
+                stopNewChatScanner();
+            });
+        }
+
+        function stopNewChatScanner() {
+            document.getElementById('new-chat-scanner-wrapper')?.classList.add('hidden');
+            if (newChatScanner && newChatScanner.isScanning) {
+                try { newChatScanner.stop().then(() => newChatScanner.clear()).catch(() => {}); } catch (e) {}
+            }
+            newChatScanBusy = false;
+        }
+
+        function handleChatImageSelect(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                pendingChatImage = ev.target.result || '';
+                const prev = document.getElementById('chat-attachment-preview');
+                const img = document.getElementById('chat-attachment-img');
+                if (img) img.src = pendingChatImage;
+                prev?.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearChatAttachment() {
+            pendingChatImage = '';
+            document.getElementById('chat-attachment-preview')?.classList.add('hidden');
+            const inp = document.getElementById('chat-file-input');
+            if (inp) inp.value = '';
+        }
+
+        function openChatCameraModal() {
+            showToast('Gunakan tombol kamera atau lampirkan gambar untuk mengirim foto.');
+        }
+
+        function closeChatCameraModal() {
+            if (chatCameraStream) {
+                chatCameraStream.getTracks().forEach(t => t.stop());
+                chatCameraStream = null;
+            }
+        }
+
+        function handleShareLocation() {
+            if (!navigator.geolocation) {
+                showToast('Browser tidak mendukung berbagi lokasi GPS.', false);
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const url = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
+                    const inp = document.getElementById('chat-message-input');
+                    if (inp) inp.value = `Lokasi saya: ${url}`;
+                },
+                () => showToast('Gagal mendapatkan lokasi GPS.', false)
+            );
+        }
+
+        async function handleSendChat(e) {
+            e.preventDefault();
+            if (!currentChatRoom) {
+                showToast('Pilih ruang chat terlebih dahulu.', false);
+                return;
+            }
+            const inp = document.getElementById('chat-message-input');
+            const text = String(inp?.value || '').trim();
+            if (!text && !pendingChatImage) return;
+
+            const payload = {
+                id: 'MSG-' + Date.now(),
+                room: currentChatRoom,
+                senderId: String(currentUser?.id || currentUser?.studentId || currentUser?.username || ''),
+                senderName: String(currentUser?.name || 'Pengguna'),
+                senderRole: String(currentUser?.role || 'Pengguna'),
+                type: pendingChatImage ? 'image' : 'text',
+                message: text,
+                mediaUrl: pendingChatImage || '',
+                timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            if (!Array.isArray(db.chats)) db.chats = [];
+            db.chats.push(payload);
+            saveLocal();
+            if (inp) inp.value = '';
+            clearChatAttachment();
+            renderChatSidebar();
+            renderChatMessages();
+
+            await gasPost('insert', 'Chats', payload);
         }
 
         // ================= INIT =================
@@ -4255,16 +4948,16 @@
             openSection('home');
             syncAllFromSheetBest(false);
 
-            // Auto-sync latar belakang setiap 30 detik agar data selalu terbaru tanpa refresh tab
-            setInterval(() => {
-                if (!isExamRunning && !document.hidden) {
+            // Auto-sync latar belakang setiap 60 detik agar hemat kuota API SheetBest
+            syncIntervalId = setInterval(() => {
+                if (!isExamRunning && !document.hidden && !quotaExceeded) {
                     syncAllFromSheetBest(true);
                 }
-            }, 30000);
+            }, 60000);
 
             // Otomatis sinkronkan saat pengguna kembali membuka tab browser ini
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden && !isExamRunning) {
+                if (!document.hidden && !isExamRunning && !quotaExceeded) {
                     syncAllFromSheetBest(true);
                 }
             });
