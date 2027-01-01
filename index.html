@@ -8,6 +8,11 @@
     <meta property="og:title" content="SmakreHub — Absensi & Portal Digital Sekolah">
     <meta property="og:description" content="Portal terpadu absensi digital siswa, monitoring orang tua, ujian online, dan informasi sekolah.">
     <meta property="og:type" content="website">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="SmakreHub">
+    <link rel="apple-touch-icon" href="https://res.cloudinary.com/xim4yesi/image/upload/v1782966675/Bulk_1_Selamat_Menerima_Pangkat_Sidi_Baru_1_1_1_cptnqv.png">
     <link rel="icon" type="image/png" href="https://res.cloudinary.com/xim4yesi/image/upload/v1782966675/Bulk_1_Selamat_Menerima_Pangkat_Sidi_Baru_1_1_1_cptnqv.png">
     <title>SmakreHub — Absensi & Portal Digital Sekolah</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -48,118 +53,146 @@
 
     <!-- Floating Chat Button (Dinamis mengikuti scroll halaman) -->
     <button id="floating-chat-btn" type="button" onclick="openRolePortal('chat')" title="Buka Chat & Ruang Sosial"
-        class="fixed bottom-5 right-5 z-40 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white shadow-xl shadow-indigo-500/35 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 ring-4 ring-white/80">
+        class="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-40 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white shadow-xl shadow-indigo-500/35 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 ring-4 ring-white/80">
         <i class="fa-solid fa-comments text-xl"></i>
         <span id="badge-fab-chat" class="hidden absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none border-2 border-white shadow-sm">0</span>
     </button>
 
-    <!-- Modal Konfirmasi Hapus (Custom, tanpa confirm() browser) -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 overflow-hidden fade-in">
-            <div class="p-5 text-center space-y-3">
-                <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
-                    <i class="fa-solid fa-triangle-exclamation text-xl"></i>
-                </div>
-                <div class="space-y-1">
-                    <h3 id="confirm-modal-title" class="text-sm font-bold text-slate-800">Konfirmasi Hapus</h3>
-                    <p id="confirm-modal-message" class="text-xs text-slate-500 leading-relaxed">Apakah Anda yakin ingin menghapus data ini?</p>
-                </div>
-            </div>
-            <div class="px-5 pb-5 flex items-center gap-2">
-                <button type="button" onclick="closeConfirmModal(false)" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                    Batal
-                </button>
-                <button type="button" onclick="closeConfirmModal(true)" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
-                    Ya, Hapus
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal Preview Rapor PDF -->
-    <div id="pdf-preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden border border-slate-200">
-            <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                    <h3 id="pdf-modal-title" class="text-sm font-bold text-slate-800 truncate">Preview Rapor PDF</h3>
-                    <p id="pdf-modal-subtitle" class="text-[11px] text-slate-500 truncate"></p>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <a id="pdf-modal-download" href="#" download="rapor.pdf" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
-                        <i class="fa-solid fa-download mr-1"></i>Unduh
-                    </a>
-                    <button type="button" onclick="closeReportPreview()" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs transition" title="Tutup">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="flex-1 bg-slate-100 relative">
-                <iframe id="pdf-modal-frame" src="" class="w-full h-full border-0"></iframe>
-            </div>
-        </div>
-    </div>
-
-    <!-- Overlay Sidebar Mobile -->
-    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+    <!-- Bottom Navigation Bar Khusus Mobile (HP saja, Tablet/PC tetap Sidebar) -->
+    <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_-6px_rgba(15,23,42,0.12)]">
+        <button id="mobile-nav-home" type="button" onclick="openSection('home'); closeSidebarMobile();" data-nav="home"
+            class="nav-btn mobile-nav-btn flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-medium text-slate-500 hover:text-indigo-600 transition">
+            <i class="fa-solid fa-newspaper text-base leading-none"></i>
+            <span class="truncate">Beranda</span>
+        </button>
+        <button id="mobile-nav-attendance" type="button" onclick="openRolePortal('attendance'); closeSidebarMobile();" data-nav="attendance"
+            class="nav-btn mobile-nav-btn flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-medium text-slate-500 hover:text-indigo-600 transition">
+            <i class="fa-solid fa-clipboard-user text-base leading-none"></i>
+            <span class="truncate">Absen</span>
+        </button>
+        <button id="mobile-nav-exam" type="button" onclick="openRolePortal('exam'); closeSidebarMobile();" data-nav="exam"
+            class="nav-btn mobile-nav-btn flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-medium text-slate-500 hover:text-indigo-600 transition">
+            <i class="fa-solid fa-file-pen text-base leading-none"></i>
+            <span class="truncate">Exam</span>
+        </button>
+        <button id="mobile-nav-student" type="button" onclick="openRolePortal('student'); closeSidebarMobile();" data-nav="student"
+            class="nav-btn mobile-nav-btn hidden relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-medium text-slate-500 hover:text-indigo-600 transition">
+            <i class="fa-solid fa-user-graduate text-base leading-none"></i>
+            <span class="truncate">Portal Siswa</span>
+        </button>
+        <button id="mobile-nav-parent" type="button" onclick="openRolePortal('parent'); closeSidebarMobile();" data-nav="parent"
+            class="nav-btn mobile-nav-btn hidden relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-medium text-slate-500 hover:text-indigo-600 transition">
+            <i class="fa-solid fa-users text-base leading-none"></i>
+            <span class="truncate">Panel Orang Tua</span>
+            <span id="badge-mobile-parent" class="hidden absolute top-0.5 right-3 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center leading-none border border-white">0</span>
+        </button>
+        <button id="mobile-nav-teacher" type="button" onclick="openRolePortal('teacher'); closeSidebarMobile();" data-nav="teacher"
+            class="nav-btn mobile-nav-btn hidden flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-medium text-slate-500 hover:text-indigo-600 transition">
+            <i class="fa-solid fa-chalkboard-user text-base leading-none"></i>
+            <span class="truncate">Portal Guru</span>
+        </button>
+        <button id="mobile-nav-admin" type="button" onclick="openRolePortal('admin'); closeSidebarMobile();" data-nav="admin"
+            class="nav-btn mobile-nav-btn hidden flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-medium text-slate-500 hover:text-indigo-600 transition">
+            <i class="fa-solid fa-shield-halved text-base leading-none"></i>
+            <span class="truncate">Admin</span>
+        </button>
+        <button id="mobile-nav-chat" type="button" onclick="openRolePortal('chat'); closeSidebarMobile();" data-nav="chat"
+            class="nav-btn mobile-nav-btn relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-medium text-slate-500 hover:text-indigo-600 transition">
+            <i class="fa-solid fa-comments text-base leading-none"></i>
+            <span class="truncate">Chat</span>
+            <span id="badge-mobile-chat" class="hidden absolute top-0.5 right-3 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center leading-none border border-white">0</span>
+        </button>
+        <button id="mobile-nav-menu" type="button" onclick="toggleSidebar()"
+            class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[10px] font-medium text-slate-500 hover:text-indigo-600 transition">
+            <i class="fa-solid fa-grip text-base leading-none"></i>
+            <span class="truncate">Menu</span>
+        </button>
+    </nav>
 
     <div class="flex min-h-screen w-full">
-        <!-- SIDEBAR KIRI RESPONSIF -->
-        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
-            <!-- Brand -->
-            <div class="h-16 px-4 border-b border-slate-100 flex items-center justify-between">
-                <div class="flex items-center gap-2.5 cursor-pointer" onclick="openSection('home'); closeSidebarMobile();">
-                    <img src="https://res.cloudinary.com/xim4yesi/image/upload/v1782966675/Bulk_1_Selamat_Menerima_Pangkat_Sidi_Baru_1_1_1_cptnqv.png" alt="Logo SmakreHub" class="w-9 h-9 rounded-xl object-cover shadow-sm border border-slate-200 bg-white shrink-0">
-                    <div class="leading-tight">
-                        <div class="font-bold text-slate-800 text-sm">SmakreHub</div>
-                        <div class="text-[11px] text-slate-500">Absensi & Portal Digital</div>
+        <!-- Overlay Mobile Sidebar -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 md:hidden"></div>
+
+        <!-- SIDEBAR NAVIGASI -->
+        <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out">
+            <!-- Header Sidebar -->
+            <div class="h-16 px-4 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <img src="https://res.cloudinary.com/xim4yesi/image/upload/v1782966675/Bulk_1_Selamat_Menerima_Pangkat_Sidi_Baru_1_1_1_cptnqv.png" alt="Logo" class="w-8 h-8 rounded-xl object-contain bg-indigo-50 p-1 shrink-0" onerror="this.style.display='none'">
+                    <div class="min-w-0">
+                        <div class="text-sm font-bold text-slate-800 truncate">SmakreHub</div>
+                        <div class="text-[10px] text-slate-400 truncate">Portal Digital Sekolah</div>
                     </div>
                 </div>
-                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100">
+                <button type="button" onclick="toggleSidebar()" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <!-- Menu Navigasi -->
-            <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm font-medium">
-                <div class="px-3 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Menu Utama</div>
-                <button onclick="openSection('home'); closeSidebarMobile();" data-nav="home" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
-                    <i class="fa-solid fa-newspaper w-5 text-center"></i> Berita & Beranda
-                </button>
-                <button onclick="openRolePortal('attendance'); closeSidebarMobile();" data-nav="attendance" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
-                    <i class="fa-solid fa-clipboard-user w-5 text-center"></i> Absen Siswa
-                </button>
-                <button onclick="openRolePortal('exam'); closeSidebarMobile();" data-nav="exam" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
-                    <i class="fa-solid fa-file-pen w-5 text-center"></i> Exam / Ujian
-                </button>
-                <button onclick="openRolePortal('chat'); closeSidebarMobile();" data-nav="chat" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
-                    <i class="fa-solid fa-comments w-5 text-center"></i>
-                    <span class="flex-1 text-left">Chat & Sosial</span>
-                    <span id="badge-nav-chat" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">0</span>
-                </button>
+            <!-- Menu Navigasi Sidebar -->
+            <div class="flex-1 overflow-y-auto p-3 space-y-5">
+                <div class="space-y-1">
+                    <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Menu Utama</div>
+                    <button type="button" onclick="openSection('home'); closeSidebarMobile();" data-nav="home"
+                        class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+                        <i class="fa-solid fa-newspaper w-4 text-center"></i>
+                        <span class="truncate">Berita & Beranda</span>
+                    </button>
+                    <button type="button" onclick="openRolePortal('attendance'); closeSidebarMobile();" data-nav="attendance"
+                        class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+                        <i class="fa-solid fa-clipboard-user w-4 text-center"></i>
+                        <span class="truncate">Absen Siswa</span>
+                    </button>
+                    <button type="button" onclick="openRolePortal('exam'); closeSidebarMobile();" data-nav="exam"
+                        class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+                        <i class="fa-solid fa-file-pen w-4 text-center"></i>
+                        <span class="truncate">Exam / Ujian</span>
+                    </button>
+                    <button type="button" onclick="openRolePortal('chat'); closeSidebarMobile();" data-nav="chat"
+                        class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <i class="fa-solid fa-comments w-4 text-center"></i>
+                            <span class="truncate">Chat & Sosial</span>
+                        </span>
+                        <span id="badge-nav-chat" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none">0</span>
+                    </button>
+                </div>
 
-                <div class="px-3 pt-4 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Portal Pengguna</div>
-                <button onclick="openRolePortal('student'); closeSidebarMobile();" data-nav="student" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
-                    <i class="fa-solid fa-user-graduate w-5 text-center"></i>
-                    <span class="flex-1 text-left">Portal Siswa</span>
-                    <span id="badge-nav-student" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">0</span>
-                </button>
-                <button onclick="openRolePortal('parent'); closeSidebarMobile();" data-nav="parent" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
-                    <i class="fa-solid fa-users w-5 text-center"></i>
-                    <span class="flex-1 text-left">Orang Tua</span>
-                    <span id="badge-nav-parent" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-xs">0</span>
-                </button>
-                <button onclick="openRolePortal('teacher'); closeSidebarMobile();" data-nav="teacher" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
-                    <i class="fa-solid fa-chalkboard-user w-5 text-center"></i> Portal Guru
-                </button>
-                <button onclick="openRolePortal('admin'); closeSidebarMobile();" data-nav="admin" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
-                    <i class="fa-solid fa-shield-halved w-5 text-center"></i> Panel Admin
-                </button>
-            </nav>
+                <div class="space-y-1">
+                    <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Portal Pengguna</div>
+                    <button type="button" onclick="openRolePortal('student'); closeSidebarMobile();" data-nav="student"
+                        class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <i class="fa-solid fa-user-graduate w-4 text-center"></i>
+                            <span class="truncate">Portal Siswa</span>
+                        </span>
+                        <span id="badge-nav-student" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none">0</span>
+                    </button>
+                    <button type="button" onclick="openRolePortal('parent'); closeSidebarMobile();" data-nav="parent"
+                        class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <i class="fa-solid fa-users w-4 text-center"></i>
+                            <span class="truncate">Orang Tua</span>
+                        </span>
+                        <span id="badge-nav-parent" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center leading-none">0</span>
+                    </button>
+                    <button type="button" onclick="openRolePortal('teacher'); closeSidebarMobile();" data-nav="teacher"
+                        class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+                        <i class="fa-solid fa-chalkboard-user w-4 text-center"></i>
+                        <span class="truncate">Portal Guru</span>
+                    </button>
+                    <button type="button" onclick="openRolePortal('admin'); closeSidebarMobile();" data-nav="admin"
+                        class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50 transition">
+                        <i class="fa-solid fa-shield-halved w-4 text-center"></i>
+                        <span class="truncate">Panel Admin</span>
+                    </button>
+                </div>
+            </div>
 
             <!-- Footer Sidebar -->
             <div class="p-3 border-t border-slate-100 text-[11px] text-slate-400 text-center space-y-0.5">
-                <div class="font-medium text-slate-500">SmakreHub &copy; 2026</div>
-                <div class="text-[10px]">Production Build • Cloudflare Ready</div>
+                <div class="font-medium text-slate-500">SmakreHub &copy; 2027</div>
+                <div class="text-[10px]">Production by.J</div>
             </div>
         </aside>
 
@@ -168,7 +201,7 @@
             <!-- Header Atas -->
             <header class="h-16 bg-white border-b border-slate-200 sticky top-0 z-20 px-4 sm:px-6 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+                    <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
                         <i class="fa-solid fa-bars"></i>
                     </button>
                     <h1 id="page-title" class="text-sm sm:text-base font-bold text-slate-800 truncate">Beranda & Berita Sekolah</h1>
@@ -179,7 +212,7 @@
             </header>
 
             <!-- Area Konten -->
-            <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
+            <main class="flex-1 p-4 pb-24 md:pb-6 sm:p-6 max-w-6xl w-full mx-auto space-y-6">
 
                 <!-- 1. SECTION HOME / BERANDA -->
                 <section id="section-home" class="fade-in space-y-6">
@@ -498,6 +531,9 @@
                         <button type="button" id="ttab-btn-note" onclick="switchTeacherTab('note')" class="ttab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">
                             <i class="fa-solid fa-comment-dots mr-1.5"></i>Catatan Siswa
                         </button>
+                        <button type="button" id="ttab-btn-parents" onclick="switchTeacherTab('parents')" class="ttab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">
+                            <i class="fa-solid fa-users mr-1.5"></i>Daftar Orang Tua
+                        </button>
                     </div>
 
                     <!-- Tab Wali Kelas -->
@@ -645,6 +681,22 @@
                             </div>
                             <div id="teacher-notes-history" class="space-y-2 max-h-80 overflow-y-auto text-xs"></div>
                         </div>
+                    </div>
+
+                    <!-- Kontainer Daftar Orang Tua & Chat Pribadi -->
+                    <div id="ttab-parents" class="ttab-content hidden bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-users text-indigo-500 mr-1.5"></i>Daftar Orang Tua Siswa</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Klik tombol <strong>Chat</strong> untuk memulai obrolan pribadi langsung dengan orang tua.</p>
+                            </div>
+                            <span id="teacher-parents-count" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">0 orang tua</span>
+                        </div>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input id="teacher-parents-search" type="text" oninput="renderTeacherParentsList()" placeholder="Cari nama orang tua, nama siswa, atau ID..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div id="teacher-parents-list" class="divide-y divide-slate-100 text-xs max-h-96 overflow-y-auto"></div>
                     </div>
 
                     <!-- Modal Hasil Kerja Siswa -->
@@ -1118,7 +1170,7 @@
                 <section id="section-chat" class="hidden fade-in space-y-4">
                     <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col md:flex-row h-[76vh] min-h-[520px]">
                         <!-- Panel Kiri: Daftar Chat & Grup (ala Google Chat) -->
-                        <div class="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50/80 flex flex-col shrink-0 max-h-60 md:max-h-full">
+                        <div id="chat-sidebar-panel" class="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50/80 flex flex-col shrink-0 flex-1 md:flex-none md:max-h-full">
                             <div class="p-3 border-b border-slate-200 bg-white flex items-center justify-between gap-2">
                                 <button type="button" onclick="openNewChatModal()" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition">
                                     <i class="fa-solid fa-plus"></i> Chat Baru
@@ -1148,10 +1200,13 @@
                         </div>
 
                         <!-- Panel Kanan: Area Percakapan -->
-                        <div class="flex-1 flex flex-col min-w-0 bg-white">
+                        <div id="chat-conversation-panel" class="hidden md:flex flex-1 flex-col min-w-0 bg-white">
                             <!-- Header Percakapan Aktif -->
-                            <div id="chat-active-header" class="hidden px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-white">
-                                <div class="flex items-center gap-2.5 min-w-0">
+                            <div id="chat-active-header" class="hidden px-3 sm:px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-white shrink-0">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <button type="button" onclick="closeChatRoomMobile()" class="md:hidden w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition" title="Kembali ke Daftar Chat">
+                                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                                    </button>
                                     <div id="chat-active-avatar" class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">#</div>
                                     <div class="min-w-0">
                                         <h3 id="chat-active-title" class="text-xs sm:text-sm font-bold text-slate-800 truncate">-</h3>
@@ -1170,10 +1225,10 @@
                             </div>
 
                             <!-- Daftar Pesan -->
-                            <div id="chat-messages-list" class="hidden flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/60"></div>
+                            <div id="chat-messages-list" class="hidden flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 bg-slate-50/60"></div>
 
                             <!-- Preview Lampiran Gambar sebelum dikirim -->
-                            <div id="chat-attachment-preview" class="hidden px-4 py-2 bg-indigo-50 border-t border-indigo-100 flex items-center justify-between gap-3">
+                            <div id="chat-attachment-preview" class="hidden px-4 py-2 bg-indigo-50 border-t border-indigo-100 flex items-center justify-between gap-3 shrink-0">
                                 <div class="flex items-center gap-2 min-w-0">
                                     <img id="chat-attachment-img" src="" class="w-12 h-12 rounded-lg object-cover border border-indigo-200 bg-white">
                                     <span id="chat-attachment-label" class="text-[11px] font-semibold text-indigo-700 truncate">Foto siap dikirim</span>
@@ -1184,24 +1239,63 @@
                             </div>
 
                             <!-- Form Kirim Pesan -->
-                            <form id="chat-input-form" onsubmit="handleSendChat(event)" class="hidden p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                            <form id="chat-input-form" onsubmit="handleSendChat(event)" class="hidden p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] sm:p-3 bg-white border-t border-slate-200 flex items-center gap-1.5 sm:gap-2 shrink-0">
                                 <!-- Tombol Kamera Langsung (Membuka Live Camera Modal) -->
-                                <button type="button" onclick="openChatCameraModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 flex items-center justify-center shrink-0 transition" title="Ambil Foto dengan Kamera">
-                                    <i class="fa-solid fa-camera"></i>
+                                <button type="button" onclick="openChatCameraModal()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 flex items-center justify-center shrink-0 transition" title="Ambil Foto dengan Kamera">
+                                    <i class="fa-solid fa-camera text-xs sm:text-sm"></i>
                                 </button>
                                 <!-- Tombol Lampirkan Gambar dari File Manager -->
-                                <label class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 flex items-center justify-center cursor-pointer shrink-0 transition" title="Lampirkan Gambar dari File Manager">
-                                    <i class="fa-solid fa-image"></i>
+                                <label class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 flex items-center justify-center cursor-pointer shrink-0 transition" title="Lampirkan Gambar dari File Manager">
+                                    <i class="fa-solid fa-image text-xs sm:text-sm"></i>
                                     <input id="chat-file-input" type="file" accept="image/*" class="hidden" onchange="handleChatImageSelect(event)">
                                 </label>
                                 <!-- Tombol Bagikan Lokasi GPS -->
-                                <button type="button" onclick="handleShareLocation()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-600 text-slate-600 flex items-center justify-center shrink-0 transition" title="Bagikan Lokasi GPS">
-                                    <i class="fa-solid fa-location-dot"></i>
+                                <button type="button" onclick="handleShareLocation()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-600 text-slate-600 flex items-center justify-center shrink-0 transition" title="Bagikan Lokasi GPS">
+                                    <i class="fa-solid fa-location-dot text-xs sm:text-sm"></i>
                                 </button>
+                                <!-- Tombol Emoji Picker -->
+                                <div class="relative shrink-0">
+                                    <button type="button" id="chat-emoji-btn" onclick="toggleChatEmojiPicker()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-amber-50 hover:text-amber-600 text-slate-600 flex items-center justify-center transition" title="Pilih Emoji">
+                                        <i class="fa-regular fa-face-smile text-xs sm:text-sm"></i>
+                                    </button>
+                                    <div id="chat-emoji-picker" class="hidden absolute bottom-11 left-0 z-30 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-2.5">
+                                        <div class="text-[10px] font-bold text-slate-400 px-1 mb-1.5 uppercase tracking-wider">Pilih Emoji</div>
+                                        <div class="grid grid-cols-7 gap-1 text-lg text-center max-h-44 overflow-y-auto">
+                                            <button type="button" onclick="insertChatEmoji('😀')" class="p-1 rounded-lg hover:bg-slate-100 transition">😀</button>
+                                            <button type="button" onclick="insertChatEmoji('😂')" class="p-1 rounded-lg hover:bg-slate-100 transition">😂</button>
+                                            <button type="button" onclick="insertChatEmoji('😊')" class="p-1 rounded-lg hover:bg-slate-100 transition">😊</button>
+                                            <button type="button" onclick="insertChatEmoji('😍')" class="p-1 rounded-lg hover:bg-slate-100 transition">😍</button>
+                                            <button type="button" onclick="insertChatEmoji('🥰')" class="p-1 rounded-lg hover:bg-slate-100 transition">🥰</button>
+                                            <button type="button" onclick="insertChatEmoji('😎')" class="p-1 rounded-lg hover:bg-slate-100 transition">😎</button>
+                                            <button type="button" onclick="insertChatEmoji('🤔')" class="p-1 rounded-lg hover:bg-slate-100 transition">🤔</button>
+                                            <button type="button" onclick="insertChatEmoji('😅')" class="p-1 rounded-lg hover:bg-slate-100 transition">😅</button>
+                                            <button type="button" onclick="insertChatEmoji('😭')" class="p-1 rounded-lg hover:bg-slate-100 transition">😭</button>
+                                            <button type="button" onclick="insertChatEmoji('😮')" class="p-1 rounded-lg hover:bg-slate-100 transition">😮</button>
+                                            <button type="button" onclick="insertChatEmoji('🙏')" class="p-1 rounded-lg hover:bg-slate-100 transition">🙏</button>
+                                            <button type="button" onclick="insertChatEmoji('👍')" class="p-1 rounded-lg hover:bg-slate-100 transition">👍</button>
+                                            <button type="button" onclick="insertChatEmoji('👎')" class="p-1 rounded-lg hover:bg-slate-100 transition">👎</button>
+                                            <button type="button" onclick="insertChatEmoji('👏')" class="p-1 rounded-lg hover:bg-slate-100 transition">👏</button>
+                                            <button type="button" onclick="insertChatEmoji('🙌')" class="p-1 rounded-lg hover:bg-slate-100 transition">🙌</button>
+                                            <button type="button" onclick="insertChatEmoji('🤝')" class="p-1 rounded-lg hover:bg-slate-100 transition">🤝</button>
+                                            <button type="button" onclick="insertChatEmoji('👋')" class="p-1 rounded-lg hover:bg-slate-100 transition">👋</button>
+                                            <button type="button" onclick="insertChatEmoji('❤️')" class="p-1 rounded-lg hover:bg-slate-100 transition">❤️</button>
+                                            <button type="button" onclick="insertChatEmoji('🔥')" class="p-1 rounded-lg hover:bg-slate-100 transition">🔥</button>
+                                            <button type="button" onclick="insertChatEmoji('🎉')" class="p-1 rounded-lg hover:bg-slate-100 transition">🎉</button>
+                                            <button type="button" onclick="insertChatEmoji('✨')" class="p-1 rounded-lg hover:bg-slate-100 transition">✨</button>
+                                            <button type="button" onclick="insertChatEmoji('⭐')" class="p-1 rounded-lg hover:bg-slate-100 transition">⭐</button>
+                                            <button type="button" onclick="insertChatEmoji('✅')" class="p-1 rounded-lg hover:bg-slate-100 transition">✅</button>
+                                            <button type="button" onclick="insertChatEmoji('❌')" class="p-1 rounded-lg hover:bg-slate-100 transition">❌</button>
+                                            <button type="button" onclick="insertChatEmoji('📚')" class="p-1 rounded-lg hover:bg-slate-100 transition">📚</button>
+                                            <button type="button" onclick="insertChatEmoji('📝')" class="p-1 rounded-lg hover:bg-slate-100 transition">📝</button>
+                                            <button type="button" onclick="insertChatEmoji('🎓')" class="p-1 rounded-lg hover:bg-slate-100 transition">🎓</button>
+                                            <button type="button" onclick="insertChatEmoji('💡')" class="p-1 rounded-lg hover:bg-slate-100 transition">💡</button>
+                                        </div>
+                                    </div>
+                                </div>
 
-                                <input id="chat-message-input" type="text" placeholder="Tulis pesan..." autocomplete="off" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <input id="chat-message-input" type="text" placeholder="Tulis pesan..." autocomplete="off" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
 
-                                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 transition flex items-center gap-1.5">
+                                <button type="submit" class="px-3 sm:px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 transition flex items-center gap-1.5">
                                     <i class="fa-solid fa-paper-plane"></i> <span class="hidden sm:inline">Kirim</span>
                                 </button>
                             </form>
@@ -1265,6 +1359,9 @@
         let activeChatMeta = null;
         let chatCameraStream = null;
         let pendingChatImage = '';
+        let editingChatId = null;
+        let chatSyncIntervalId = null;
+        let isChatSyncing = false;
         let authScanners = { teacher: null, exam: null, student: null };
         let authScanBusy = { teacher: false, exam: false, student: false };
         let loginQrScanners = { teacher: null, exam: null };
@@ -1814,6 +1911,137 @@
             }
         }
 
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (!sidebar) return;
+            sidebar.classList.toggle('-translate-x-full');
+            if (overlay) overlay.classList.toggle('hidden');
+        }
+
+        function closeSidebarMobile() {
+            if (window.innerWidth >= 768) return;
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (sidebar) sidebar.classList.add('-translate-x-full');
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        function openRolePortal(portal) {
+            const role = currentUser ? String(currentUser.role || '').toLowerCase() : '';
+            if (portal === 'attendance') {
+                openSection(role === 'piket' || role === 'admin' ? 'attendance' : 'attendance-auth');
+            } else if (portal === 'exam') {
+                openSection(role === 'student' ? 'exam' : 'exam-auth');
+            } else if (portal === 'student') {
+                openSection(role === 'student' ? 'student-dashboard' : 'student-auth');
+            } else if (portal === 'parent') {
+                openSection(role === 'parent' ? 'parent-dashboard' : 'parent-auth');
+            } else if (portal === 'teacher') {
+                openSection(role === 'teacher' ? 'teacher-dashboard' : 'teacher-auth');
+            } else if (portal === 'admin') {
+                openSection(role === 'admin' ? 'admin-dashboard' : 'admin-auth');
+            } else if (portal === 'chat') {
+                if (!currentUser) {
+                    showToast('Silakan login ke salah satu portal terlebih dahulu untuk membuka Chat.', false);
+                    openSection('student-auth');
+                    return;
+                }
+                openSection('chat');
+            } else {
+                openSection('home');
+            }
+        }
+
+        function openSection(sectionId) {
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById('section-' + sectionId);
+            if (target) target.classList.remove('hidden');
+
+            const titles = {
+                'home': 'Beranda & Berita Sekolah',
+                'news-detail': 'Detail Berita Sekolah',
+                'admin-auth': 'Login Panel Admin',
+                'admin-dashboard': 'Panel Admin Sekolah',
+                'teacher-auth': 'Login Portal Guru',
+                'teacher-dashboard': 'Portal Guru',
+                'parent-auth': 'Login Portal Orang Tua',
+                'parent-dashboard': 'Portal Orang Tua',
+                'attendance-auth': 'Login Petugas Absen',
+                'attendance': 'Absen Siswa Hari Ini',
+                'exam-auth': 'Login Ujian / Exam Siswa',
+                'exam': 'Ujian / Exam Online',
+                'exam-work': 'Halaman Kerja Ujian',
+                'student-auth': 'Login Portal Siswa',
+                'student-dashboard': 'Portal Siswa',
+                'chat': 'Chat & Ruang Sosial'
+            };
+            const pageTitle = document.getElementById('page-title');
+            if (pageTitle && titles[sectionId]) pageTitle.textContent = titles[sectionId];
+
+            const navKeyMap = {
+                'home': 'home',
+                'news-detail': 'home',
+                'attendance-auth': 'attendance',
+                'attendance': 'attendance',
+                'exam-auth': 'exam',
+                'exam': 'exam',
+                'exam-work': 'exam',
+                'student-auth': 'student',
+                'student-dashboard': 'student',
+                'parent-auth': 'parent',
+                'parent-dashboard': 'parent',
+                'teacher-auth': 'teacher',
+                'teacher-dashboard': 'teacher',
+                'admin-auth': 'admin',
+                'admin-dashboard': 'admin',
+                'chat': 'chat'
+            };
+            const activeNav = navKeyMap[sectionId] || '';
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.nav === activeNav;
+                if (btn.classList.contains('mobile-nav-btn')) {
+                    btn.classList.toggle('text-indigo-600', isActive);
+                    btn.classList.toggle('bg-indigo-50', isActive);
+                    btn.classList.toggle('text-slate-500', !isActive);
+                } else {
+                    btn.classList.toggle('bg-indigo-50', isActive);
+                    btn.classList.toggle('text-indigo-700', isActive);
+                    btn.classList.toggle('font-semibold', isActive);
+                    btn.classList.toggle('text-slate-600', !isActive);
+                }
+            });
+
+            if (sectionId === 'home') renderHome();
+            else if (sectionId === 'admin-dashboard') renderAdminTables();
+            else if (sectionId === 'teacher-dashboard') renderTeacherDashboard();
+            else if (sectionId === 'parent-dashboard') {
+                renderParentDashboard();
+                markNavAsSeen('parent');
+            } else if (sectionId === 'student-dashboard') {
+                renderStudentDashboard();
+                markNavAsSeen('student');
+            } else if (sectionId === 'attendance') {
+                renderAttendance();
+            } else if (sectionId === 'chat') {
+                renderChatSidebar();
+                renderChatMessages();
+                markNavAsSeen('chat');
+                syncChatsOnly();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function logout() {
+            currentUser = null;
+            sessionStorage.removeItem('smartschool_user');
+            updateHeaderUser();
+            updateNavNotifications();
+            openSection('home');
+            showToast('Anda telah keluar dari akun.');
+        }
+
         function updateHeaderUser() {
             const panel = document.getElementById('user-header-panel');
             const greet = document.getElementById('home-user-greeting');
@@ -1834,198 +2062,73 @@
                 if (panel) panel.innerHTML = `<span class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium">Tamu</span>`;
                 if (greet) greet.textContent = `Hai, Pengunjung 👋`;
             }
-        }
+            // Sesuaikan ikon navigasi bawah mobile berdasarkan role pengguna
+            const role = currentUser ? String(currentUser.role || '').toLowerCase() : 'guest';
+            const toggleNav = (id, show) => document.getElementById(id)?.classList.toggle('hidden', !show);
 
-        function logout() {
-            currentUser = null;
-            sessionStorage.removeItem('smartschool_user');
-            if (typeof stopCameraScanner === 'function') stopCameraScanner();
-            if (typeof stopAuthScanner === 'function') {
-                stopAuthScanner('teacher');
-                stopAuthScanner('exam');
-                stopAuthScanner('student');
-            }
-            if (typeof closeChatCameraModal === 'function') closeChatCameraModal();
-            currentChatRoom = '';
-            activeChatMeta = null;
-            updateHeaderUser();
-            updateNavNotifications();
-            openSection('home');
-            showToast('Anda telah keluar dari akun.');
-        }
-
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            if (!sidebar) return;
-            sidebar.classList.toggle('-translate-x-full');
-            if (overlay) overlay.classList.toggle('hidden');
-        }
-
-        function closeSidebarMobile() {
-            if (window.innerWidth >= 1024) return;
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebar-overlay');
-            if (sidebar) sidebar.classList.add('-translate-x-full');
-            if (overlay) overlay.classList.add('hidden');
-        }
-
-        function openRolePortal(portal) {
-            if (portal === 'admin') {
-                openSection(currentUser && currentUser.role === 'admin' ? 'admin-dashboard' : 'admin-auth');
-                return;
-            }
-            if (portal === 'teacher') {
-                openSection(currentUser && currentUser.role === 'teacher' ? 'teacher-dashboard' : 'teacher-auth');
-                return;
-            }
-            if (portal === 'parent') {
-                openSection(currentUser && currentUser.role === 'parent' ? 'parent-dashboard' : 'parent-auth');
-                return;
-            }
-            if (portal === 'student') {
-                openSection(currentUser && currentUser.role === 'student' ? 'student-dashboard' : 'student-auth');
-                return;
-            }
-            if (portal === 'attendance') {
-                openSection(currentUser && (currentUser.role === 'piket' || currentUser.role === 'admin') ? 'attendance' : 'attendance-auth');
-                return;
-            }
-            if (portal === 'exam') {
-                openSection(currentUser && currentUser.role === 'student' ? 'exam' : 'exam-auth');
-                return;
-            }
-            if (portal === 'chat') {
-                openSection('chat');
-                return;
-            }
-            openSection(portal || 'home');
-        }
-
-        function openSection(sectionId) {
-            stopLoginScanner('teacher');
-            stopLoginScanner('exam');
-            if (sectionId === 'attendance' && (!currentUser || (currentUser.role !== 'piket' && currentUser.role !== 'admin'))) {
-                sectionId = 'attendance-auth';
-            }
-            if (sectionId === 'exam' && (!currentUser || currentUser.role !== 'student')) {
-                sectionId = 'exam-auth';
-            }
-            if (sectionId === 'student-dashboard' && (!currentUser || currentUser.role !== 'student')) {
-                sectionId = 'student-auth';
-            }
-            if (sectionId === 'chat' && !currentUser) {
-                showToast('Silakan login terlebih dahulu (Siswa, Guru, atau Admin) untuk membuka Chat.', false);
-                sectionId = 'student-auth';
-            }
-            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
-            const target = document.getElementById('section-' + sectionId);
-            if (target) target.classList.remove('hidden');
-
-            const titles = {
-                'home': 'Beranda & Berita Sekolah',
-                'news-detail': 'Detail Berita',
-                'admin-auth': 'Login Admin',
-                'admin-dashboard': 'Panel Admin Sekolah',
-                'teacher-auth': 'Login Portal Guru',
-                'teacher-dashboard': 'Portal Guru',
-                'parent-auth': 'Portal Orang Tua',
-                'parent-dashboard': 'Portal Orang Tua',
-                'student-auth': 'Login Portal Siswa',
-                'student-dashboard': 'Portal Siswa',
-                'chat': 'Chat & Ruang Sosial',
-                'attendance-auth': 'Login Petugas Absen',
-                'attendance': 'Absen Siswa',
-                'exam-auth': 'Login Ujian / Exam Siswa',
-                'exam': 'Ujian / Exam'
-            };
-            const pt = document.getElementById('page-title');
-            if (pt) pt.textContent = titles[sectionId] || 'SmakreHub';
-
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'font-semibold');
-            });
-            const activeBtn = document.querySelector(`.nav-btn[data-nav="${sectionId.split('-')[0]}"]`);
-            if (activeBtn) activeBtn.classList.add('bg-indigo-50', 'text-indigo-700', 'font-semibold');
-
-            if (sectionId === 'home') renderHome();
-            if (sectionId === 'admin-dashboard') renderAdminTables();
-            if (sectionId === 'teacher-dashboard') renderTeacherDashboard();
-            if (sectionId === 'parent-dashboard') {
-                markNavAsSeen('parent');
-                renderParentDashboard();
-            }
-            if (sectionId === 'student-dashboard') {
-                markNavAsSeen('student');
-                renderStudentDashboard();
-            }
-            if (sectionId === 'chat') {
-                markNavAsSeen('chat');
-                renderChatSidebar();
-                renderChatMessages();
-            }
-            if (sectionId === 'attendance') renderAttendance();
-            if (sectionId === 'exam') renderExams();
-
-            // Sembunyikan tombol chat melayang saat sedang berada di halaman chat atau sedang ujian
-            const fabChat = document.getElementById('floating-chat-btn');
-            if (fabChat) {
-                if (sectionId === 'chat' || sectionId === 'exam-work') {
-                    fabChat.classList.add('hidden');
-                } else {
-                    fabChat.classList.remove('hidden');
-                }
-            }
-        }
-
-        function editNews(id) {
-            const n = db.news.find(x => x.id === id);
-            if (!n) return;
-            document.getElementById('edit-news-id').value = n.id;
-            document.getElementById('news-title').value = n.title;
-            document.getElementById('news-image').value = n.image || '';
-            document.getElementById('news-content').value = n.content;
-            const subs = Array.isArray(n.subImages) ? n.subImages : [];
-            [0, 1, 2, 3].forEach(i => {
-                const el = document.getElementById(`news-subimg-${i}`);
-                if (el) el.value = subs[i] && !subs[i].startsWith('data:') ? subs[i] : '';
-            });
-            uploadedNewsSubImages = subs.filter(s => s && s.startsWith('data:'));
-            const preview = document.getElementById('news-subimages-preview');
-            if (preview) {
-                preview.innerHTML = subs.map((src, i) => `
-                    <img src="${src}" class="w-full h-14 object-cover rounded-lg border border-slate-200" title="Subfoto ${i + 1}">
-                `).join('');
-            }
-            document.getElementById('news-form-title').textContent = 'Edit Berita';
-            document.getElementById('news-submit-btn').textContent = 'Simpan Perubahan';
-            document.getElementById('cancel-edit-news').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        async function deleteNews(id) {
-            const item = db.news.find(n => n.id === id);
-            if (!item) return;
-            const confirmed = await showConfirmModal(
-                'Hapus Berita?',
-                `Berita "${item.title || 'tanpa judul'}" akan dihapus dari daftar berita dan DB.`
-            );
-            if (!confirmed) return;
-            db.news = db.news.filter(n => n.id !== id);
-            saveLocal();
-            renderAdminTables();
-            renderHome();
-
-            try {
-                let res = await fetch(`${sheetBestUrl}/tabs/News/id/${encodeURIComponent(String(id))}`, { method: 'DELETE' });
-                if (!res.ok) res = await fetch(`${sheetBestUrl}/tabs/news/id/${encodeURIComponent(String(id))}`, { method: 'DELETE' });
-                showToast(
-                    res.ok ? 'Berita berhasil dihapus dari aplikasi & DB.' : 'Berita terhapus lokal (gagal hapus di DB).',
-                    res.ok
-                );
-            } catch (err) {
-                console.error('SheetBest News DELETE error:', err);
-                showToast('Berita terhapus lokal (gagal terhubung ke DB).', false);
+            if (role === 'student') {
+                // Siswa: Beranda, Exam, dan Portal Siswa
+                toggleNav('mobile-nav-home', true);
+                toggleNav('mobile-nav-exam', true);
+                toggleNav('mobile-nav-student', true);
+                toggleNav('mobile-nav-attendance', false);
+                toggleNav('mobile-nav-parent', false);
+                toggleNav('mobile-nav-teacher', false);
+                toggleNav('mobile-nav-chat', false);
+                toggleNav('mobile-nav-menu', false);
+            } else if (role === 'parent') {
+                // Orang Tua: Beranda, dan Panel Orang Tua
+                toggleNav('mobile-nav-home', true);
+                toggleNav('mobile-nav-parent', true);
+                toggleNav('mobile-nav-exam', false);
+                toggleNav('mobile-nav-student', false);
+                toggleNav('mobile-nav-attendance', false);
+                toggleNav('mobile-nav-teacher', false);
+                toggleNav('mobile-nav-chat', false);
+                toggleNav('mobile-nav-menu', false);
+            } else if (role === 'teacher') {
+                // Guru: Beranda, dan Portal Guru
+                toggleNav('mobile-nav-home', true);
+                toggleNav('mobile-nav-teacher', true);
+                toggleNav('mobile-nav-exam', false);
+                toggleNav('mobile-nav-student', false);
+                toggleNav('mobile-nav-attendance', false);
+                toggleNav('mobile-nav-parent', false);
+                toggleNav('mobile-nav-chat', false);
+                toggleNav('mobile-nav-menu', false);
+            } else if (role === 'piket') {
+                // Petugas Piket: Beranda, dan Absen Siswa
+                toggleNav('mobile-nav-home', true);
+                toggleNav('mobile-nav-attendance', true);
+                toggleNav('mobile-nav-exam', false);
+                toggleNav('mobile-nav-student', false);
+                toggleNav('mobile-nav-parent', false);
+                toggleNav('mobile-nav-teacher', false);
+                toggleNav('mobile-nav-admin', false);
+                toggleNav('mobile-nav-chat', false);
+                toggleNav('mobile-nav-menu', false);
+            } else if (role === 'admin') {
+                // Admin: Tampilkan menu lengkap
+                toggleNav('mobile-nav-home', true);
+                toggleNav('mobile-nav-attendance', true);
+                toggleNav('mobile-nav-exam', true);
+                toggleNav('mobile-nav-chat', true);
+                toggleNav('mobile-nav-menu', true);
+                toggleNav('mobile-nav-student', false);
+                toggleNav('mobile-nav-parent', false);
+                toggleNav('mobile-nav-teacher', false);
+                toggleNav('mobile-nav-admin', false);
+            } else {
+                // Belum login (Tamu): Portal Siswa, Portal Orang Tua, Portal Guru, Piket, dan Admin
+                toggleNav('mobile-nav-student', true);
+                toggleNav('mobile-nav-parent', true);
+                toggleNav('mobile-nav-teacher', true);
+                toggleNav('mobile-nav-attendance', true);
+                toggleNav('mobile-nav-admin', true);
+                toggleNav('mobile-nav-home', false);
+                toggleNav('mobile-nav-exam', false);
+                toggleNav('mobile-nav-chat', false);
+                toggleNav('mobile-nav-menu', false);
             }
         }
 
@@ -2303,6 +2406,84 @@
             }
             renderTeacherExamList();
             renderTeacherNotesHistory();
+            renderTeacherParentsList();
+        }
+
+        function renderTeacherParentsList() {
+            const listEl = document.getElementById('teacher-parents-list');
+            const countEl = document.getElementById('teacher-parents-count');
+            const search = String(document.getElementById('teacher-parents-search')?.value || '').trim().toLowerCase();
+            if (!listEl) return;
+
+            const parents = (Array.isArray(db.parents) ? db.parents : []).map(p => {
+                const sid = String(p.studentId || '').trim();
+                const st = (db.students || []).find(s =>
+                    String(s.id || '').trim() === sid ||
+                    String(s.nisn || '').trim() === sid
+                );
+                return {
+                    id: String(p.id || ('p_' + sid)).trim(),
+                    name: String(p.name || `Orang Tua ${st?.name || sid}`).trim(),
+                    phone: String(p.phone || '-').trim(),
+                    studentId: sid,
+                    studentName: st?.name || 'Siswa tidak ditemukan',
+                    className: st?.className || '-'
+                };
+            }).filter(item => {
+                if (!search) return true;
+                return (
+                    item.name.toLowerCase().includes(search) ||
+                    item.studentName.toLowerCase().includes(search) ||
+                    item.studentId.toLowerCase().includes(search) ||
+                    item.className.toLowerCase().includes(search)
+                );
+            });
+
+            if (countEl) countEl.textContent = `${parents.length} orang tua`;
+            if (parents.length === 0) {
+                listEl.innerHTML = `<p class="py-4 text-center text-slate-400">Belum ada data orang tua yang sesuai.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = parents.map(p => {
+                const safeParentId = p.id.replace(/'/g, "\\'");
+                const safeParentName = p.name.replace(/'/g, "\\'");
+                const safeStudentLabel = `${p.studentName} (${p.className})`.replace(/'/g, "\\'");
+                return `
+                    <div class="py-2.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="font-bold text-slate-800 truncate">${p.name}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5 truncate">
+                                <i class="fa-solid fa-child text-indigo-400 mr-1"></i>Anak: <strong class="text-slate-700">${p.studentName}</strong> (${p.className})
+                            </div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">
+                                <i class="fa-solid fa-phone mr-1"></i>${p.phone} • ID Siswa: ${p.studentId || '-'}
+                            </div>
+                        </div>
+                        <button type="button" onclick="openChatWithParent('${safeParentId}', '${safeParentName}', '${safeStudentLabel}')"
+                            class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shrink-0 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-comments"></i> Chat
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openChatWithParent(parentId, parentName, studentLabel) {
+            if (!currentUser) {
+                showToast('Silakan login terlebih dahulu.', false);
+                return;
+            }
+            const myId = String(currentUser.id || currentUser.username || '').trim();
+            const targetId = String(parentId || '').trim();
+            if (!targetId) {
+                showToast('ID orang tua tidak valid.', false);
+                return;
+            }
+            const roomId = buildDmRoomId(myId, targetId);
+            const avatar = String(parentName || 'O').charAt(0).toUpperCase();
+            openSection('chat');
+            openChatRoom(roomId, parentName || 'Orang Tua', `Orang Tua • ${studentLabel || ''}`, avatar);
         }
 
         function switchTeacherTab(tab) {
@@ -4515,23 +4696,36 @@
                     syncedCount++;
                 }
                 if (chats) {
-                    db.chats = chats.map((r, i) => ({
-                        id: String(r.id || r.ID || ('MSG-' + i)),
-                        room: String(r.room || 'Umum'),
-                        senderId: String(r.senderId || ''),
-                        senderName: String(r.senderName || 'Pengguna'),
-                        senderRole: String(r.senderRole || 'Siswa'),
-                        type: String(r.type || 'text'),
-                        message: String(r.message || ''),
-                        mediaUrl: String(r.mediaUrl || ''),
-                        timestamp: String(r.timestamp || '')
-                    }));
+                    db.chats = chats.map((r, i) => {
+                        const rawMsg = String(r.message ?? '');
+                        const rawMedia = String(r.mediaUrl ?? '');
+                        const rawDel = String(r.deleted ?? '').trim().toLowerCase();
+                        const isDeleted =
+                            rawDel === 'true' ||
+                            rawDel === '1' ||
+                            r.deleted === true ||
+                            rawMsg === '__MSG_DELETED__' ||
+                            (rawMsg.trim() === '' && rawMedia.trim() === '');
+                        return {
+                            id: String(r.id || r.ID || ('MSG-' + i)),
+                            room: String(r.room || 'Umum'),
+                            senderId: String(r.senderId || ''),
+                            senderName: String(r.senderName || 'Pengguna'),
+                            senderRole: String(r.senderRole || 'Siswa'),
+                            type: String(r.type || 'text'),
+                            message: isDeleted ? '' : rawMsg,
+                            mediaUrl: isDeleted ? '' : rawMedia,
+                            edited: Boolean(r.edited) || String(r.edited).toLowerCase() === 'true',
+                            deleted: isDeleted,
+                            timestamp: String(r.timestamp || '')
+                        };
+                    });
                     syncedCount++;
                 }
 
                 saveLocal();
                 updateDbBadge(true);
-                if (!silent) {
+                if (!silent && currentUser && String(currentUser.role || '').toLowerCase() === 'admin') {
                     showToast(
                         syncedCount > 0
                             ? `Berhasil menarik ${syncedCount} tabel dari Google Apps Script DB!`
@@ -4539,17 +4733,85 @@
                     );
                 }
             } catch (err) {
-                console.warn('Sync DB warning:', err.message);
+                console.error('Sync error:', err);
                 updateDbBadge(false);
-                if (!silent) showToast('Mode Offline (Data Lokal) — Web App belum dapat dijangkau.', false);
+                if (!silent && currentUser && String(currentUser.role || '').toLowerCase() === 'admin') {
+                    showToast('Gagal menyinkronkan data dari DB.', false);
+                }
             } finally {
                 isSyncing = false;
                 if (icon) icon.classList.remove('fa-spin');
-                renderHome();
-                renderAdminTables();
-                renderTeacherExamList();
-                renderExams();
-                updateNavNotifications();
+            }
+        }
+
+        // Sinkronisasi cepat khusus tabel Chats (latensi rendah & aman dari tumpukan request)
+        let chatSyncTimerId = null;
+        function scheduleNextChatSync(delayMs = 1500) {
+            if (chatSyncTimerId) clearTimeout(chatSyncTimerId);
+            chatSyncTimerId = setTimeout(async () => {
+                const chatSec = document.getElementById('section-chat');
+                if (chatSec && !chatSec.classList.contains('hidden') && !isExamRunning && !document.hidden && !quotaExceeded) {
+                    await syncChatsOnly();
+                }
+                scheduleNextChatSync(1500);
+            }, delayMs);
+        }
+
+        async function syncChatsOnly() {
+            if (isChatSyncing || isExamRunning || document.hidden || quotaExceeded) return;
+            isChatSyncing = true;
+            try {
+                const chats = await fetchTabSafe('Chats');
+                if (!Array.isArray(chats)) return;
+
+                const mapped = chats.map((r, i) => {
+                    const rawMsg = String(r.message ?? '');
+                    const rawMedia = String(r.mediaUrl ?? '');
+                    const rawDel = String(r.deleted ?? '').trim().toLowerCase();
+                    const isDeleted =
+                        rawDel === 'true' ||
+                        rawDel === '1' ||
+                        r.deleted === true ||
+                        rawMsg === '__MSG_DELETED__' ||
+                        (rawMsg.trim() === '' && rawMedia.trim() === '');
+                    return {
+                        id: String(r.id || r.ID || ('MSG-' + i)),
+                        room: String(r.room || 'Umum'),
+                        senderId: String(r.senderId || ''),
+                        senderName: String(r.senderName || 'Pengguna'),
+                        senderRole: String(r.senderRole || 'Siswa'),
+                        type: String(r.type || 'text'),
+                        message: isDeleted ? '' : rawMsg,
+                        mediaUrl: isDeleted ? '' : rawMedia,
+                        edited: Boolean(r.edited) || String(r.edited).toLowerCase() === 'true',
+                        deleted: isDeleted,
+                        timestamp: String(r.timestamp || '')
+                    };
+                });
+
+                // Pertahankan pesan lokal yang baru dikirim (masih pending) agar tidak berkedip hilang
+                const serverIds = new Set(mapped.map(m => String(m.id)));
+                const pendingLocal = (db.chats || []).filter(m => m._pending && !serverIds.has(String(m.id)));
+                const merged = pendingLocal.length > 0 ? [...mapped, ...pendingLocal] : mapped;
+
+                const prevJson = JSON.stringify(db.chats || []);
+                const nextJson = JSON.stringify(merged);
+                if (prevJson !== nextJson) {
+                    db.chats = merged;
+                    saveLocal();
+                    const chatSec = document.getElementById('section-chat');
+                    if (chatSec && !chatSec.classList.contains('hidden')) {
+                        renderChatSidebar();
+                        renderChatMessages();
+                        markNavAsSeen('chat');
+                    } else {
+                        updateNavNotifications();
+                    }
+                }
+            } catch (err) {
+                console.warn('Fast chat sync warning:', err.message);
+            } finally {
+                isChatSyncing = false;
             }
         }
 
@@ -4574,6 +4836,16 @@
                         fabEl.classList.add('hidden');
                     }
                 }
+                const mobEl = document.getElementById('badge-mobile-chat');
+                if (mobEl) {
+                    if (diff > 0) {
+                        mobEl.textContent = diff > 99 ? '99+' : String(diff);
+                        mobEl.classList.remove('hidden');
+                    } else {
+                        mobEl.textContent = '0';
+                        mobEl.classList.add('hidden');
+                    }
+                }
             }
         }
 
@@ -4594,16 +4866,32 @@
             if (!currentUser) {
                 return { chat: 0, student: 0, parent: 0 };
             }
-            const sid = String(currentUser.studentId || (currentUser.role === 'student' ? currentUser.id : '') || '').trim();
-            const chatCount = (db.chats || []).length;
+            const myId = String(currentUser.id || currentUser.studentId || currentUser.username || '').trim();
+            const myRole = String(currentUser.role || '').toLowerCase();
+            const myGroups = new Set(getChatGroupsForUser().map(g => g.id));
+
+            // Hitung hanya pesan chat di ruang milik pengguna & bukan dikirim oleh diri sendiri
+            const chatCount = (db.chats || []).filter(m => {
+                const senderId = String(m.senderId || '').trim();
+                if (myId && senderId === myId) return false;
+                const room = String(m.room || 'Umum');
+                if (room.startsWith('DM_')) {
+                    const parts = room.slice(3).split('_');
+                    return myId && (parts[0] === myId || parts[1] === myId);
+                }
+                return myGroups.has(room);
+            }).length;
+
+            const sid = String(currentUser.studentId || (myRole === 'student' ? currentUser.id : '') || '').trim();
             const myGradesCount = sid ? (db.grades || []).filter(g => String(g.studentId || '') === sid).length : 0;
             const myReportsCount = sid ? (db.reports || []).filter(r => String(r.studentId || '') === sid).length : 0;
             const myAttCount = sid ? (db.attendance || []).filter(a => String(a.studentId || '') === sid).length : 0;
             const myNotesCount = sid ? (db.notes || []).filter(n => String(n.studentId || '') === sid).length : 0;
+
             return {
                 chat: chatCount,
-                student: myGradesCount + myReportsCount + myAttCount,
-                parent: myGradesCount + myReportsCount + myAttCount + myNotesCount
+                student: myRole === 'student' ? (myGradesCount + myReportsCount + myAttCount) : 0,
+                parent: myRole === 'parent' ? (myGradesCount + myReportsCount + myAttCount + myNotesCount) : 0
             };
         }
 
@@ -4629,9 +4917,25 @@
             }
             const counts = getNavItemCounts();
             const seen = getNavSeenState();
-            setBadgeElement('badge-nav-chat', Math.max(0, counts.chat - (Number(seen.chat) || 0)));
-            setBadgeElement('badge-nav-student', Math.max(0, counts.student - (Number(seen.student) || 0)));
-            setBadgeElement('badge-nav-parent', Math.max(0, counts.parent - (Number(seen.parent) || 0)));
+            let initialized = false;
+
+            // Saat pertama kali login, jadikan data yang sudah ada sebagai baseline agar tidak muncul notif palsu
+            ['chat', 'student', 'parent'].forEach(key => {
+                if (typeof seen[key] !== 'number') {
+                    seen[key] = counts[key];
+                    initialized = true;
+                }
+            });
+            if (initialized) {
+                try {
+                    localStorage.setItem(getNavSeenKey(), JSON.stringify(seen));
+                } catch {}
+            }
+
+            const myRole = String(currentUser.role || '').toLowerCase();
+            setBadgeElement('badge-nav-chat', Math.max(0, counts.chat - seen.chat));
+            setBadgeElement('badge-nav-student', myRole === 'student' ? Math.max(0, counts.student - seen.student) : 0);
+            setBadgeElement('badge-nav-parent', myRole === 'parent' ? Math.max(0, counts.parent - seen.parent) : 0);
         }
 
         function renderHome() {
@@ -4729,8 +5033,9 @@
                     if (!dmMap.has(room)) {
                         const st = (db.students || []).find(s => String(s.id || s.nisn).trim() === otherId);
                         const tc = (db.teachers || []).find(t => String(t.id || t.nip).trim() === otherId);
-                        const name = st?.name || tc?.name || (m.senderId === otherId ? m.senderName : otherId);
-                        dmMap.set(room, { id: room, otherId, name, lastMsg: m.message || (m.type === 'image' ? 'Mengirim gambar' : ''), role: st ? 'Siswa' : tc ? 'Guru' : 'Pengguna' });
+                        const pr = (db.parents || []).find(p => String(p.id || '').trim() === otherId || ('p_' + String(p.studentId || '').trim()) === otherId);
+                        const name = st?.name || tc?.name || pr?.name || (m.senderId === otherId ? m.senderName : otherId);
+                        dmMap.set(room, { id: room, otherId, name, lastMsg: m.message || (m.type === 'image' ? 'Mengirim gambar' : ''), role: st ? 'Siswa' : tc ? 'Guru' : pr ? 'Orang Tua' : 'Pengguna' });
                     }
                 });
                 const dms = Array.from(dmMap.values()).filter(d => !search || d.name.toLowerCase().includes(search) || d.otherId.toLowerCase().includes(search));
@@ -4754,6 +5059,13 @@
         function openChatRoom(roomId, title, subtitle, avatar = '#') {
             currentChatRoom = roomId;
             activeChatMeta = { roomId, title, subtitle, avatar };
+            // Pada mode mobile (<768px), sembunyikan daftar chat & tampilkan ruang chat FULL LAYAR (100dvh agar aman di browser HP)
+            document.getElementById('chat-sidebar-panel')?.classList.add('hidden', 'md:flex');
+            const convPanel = document.getElementById('chat-conversation-panel');
+            if (convPanel) {
+                convPanel.classList.remove('hidden');
+                convPanel.classList.add('flex', 'fixed', 'inset-0', 'z-50', 'h-[100dvh]', 'w-full', 'md:static', 'md:z-auto', 'md:h-auto', 'md:w-auto');
+            }
             document.getElementById('chat-empty-state')?.classList.add('hidden');
             document.getElementById('chat-active-header')?.classList.remove('hidden');
             document.getElementById('chat-messages-list')?.classList.remove('hidden');
@@ -4766,177 +5078,210 @@
             if (avEl) avEl.textContent = avatar || '#';
             renderChatSidebar();
             renderChatMessages();
+            syncMobileChatViewport();
+        }
+
+        function closeChatRoomMobile() {
+            const sidebarPanel = document.getElementById('chat-sidebar-panel');
+            const convPanel = document.getElementById('chat-conversation-panel');
+            if (sidebarPanel) {
+                sidebarPanel.classList.remove('hidden');
+                sidebarPanel.classList.add('flex');
+            }
+            if (convPanel) {
+                convPanel.classList.add('hidden', 'md:flex');
+                convPanel.classList.remove('flex', 'fixed', 'inset-0', 'z-50', 'h-[100dvh]', 'w-full', 'md:static', 'md:z-auto', 'md:h-auto', 'md:w-auto');
+                convPanel.style.height = '';
+                convPanel.style.top = '';
+            }
+        }
+
+        // Menyesuaikan tinggi ruang chat fullscreen secara dinamis saat keyboard HP muncul/hilang
+        function syncMobileChatViewport() {
+            const convPanel = document.getElementById('chat-conversation-panel');
+            if (!convPanel) return;
+            const isMobileFullscreen = window.innerWidth < 768 && convPanel.classList.contains('fixed');
+            if (!isMobileFullscreen) {
+                convPanel.style.height = '';
+                convPanel.style.top = '';
+                return;
+            }
+            if (window.visualViewport) {
+                convPanel.style.height = `${window.visualViewport.height}px`;
+                convPanel.style.top = `${window.visualViewport.offsetTop}px`;
+                const listEl = document.getElementById('chat-messages-list');
+                if (listEl) listEl.scrollTop = listEl.scrollHeight;
+            }
+        }
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncMobileChatViewport);
+            window.visualViewport.addEventListener('scroll', syncMobileChatViewport);
+        }
+        window.addEventListener('resize', syncMobileChatViewport);
+
+        function toggleChatEmojiPicker() {
+            const picker = document.getElementById('chat-emoji-picker');
+            if (picker) picker.classList.toggle('hidden');
+        }
+
+        function insertChatEmoji(emoji) {
+            const inp = document.getElementById('chat-message-input');
+            if (!inp) return;
+            const start = inp.selectionStart ?? inp.value.length;
+            const end = inp.selectionEnd ?? inp.value.length;
+            inp.value = inp.value.slice(0, start) + emoji + inp.value.slice(end);
+            inp.focus();
+            inp.selectionStart = inp.selectionEnd = start + emoji.length;
+        }
+
+        document.addEventListener('click', (e) => {
+            const picker = document.getElementById('chat-emoji-picker');
+            const btn = document.getElementById('chat-emoji-btn');
+            if (!picker || picker.classList.contains('hidden')) return;
+            if (!picker.contains(e.target) && (!btn || !btn.contains(e.target))) {
+                picker.classList.add('hidden');
+            }
+        });
+
+        function clearChatAttachment() {
+            pendingChatImage = '';
+            const preview = document.getElementById('chat-attachment-preview');
+            const img = document.getElementById('chat-attachment-img');
+            const fileInput = document.getElementById('chat-file-input');
+            if (preview) preview.classList.add('hidden');
+            if (img) img.src = '';
+            if (fileInput) fileInput.value = '';
+        }
+
+        function cancelEditChat() {
+            editingChatId = null;
+            const inp = document.getElementById('chat-message-input');
+            if (inp) {
+                inp.placeholder = 'Tulis pesan...';
+            }
+        }
+
+        function startEditChat(msgId) {
+            const target = (db.chats || []).find(m => String(m.id) === String(msgId));
+            if (!target || target.deleted) return;
+            editingChatId = String(target.id);
+            const inp = document.getElementById('chat-message-input');
+            if (inp) {
+                inp.value = target.message || '';
+                inp.placeholder = 'Edit pesan...';
+                inp.focus();
+            }
+        }
+
+        async function deleteChatMessage(msgId) {
+            const target = (db.chats || []).find(m => String(m.id) === String(msgId));
+            if (!target) return;
+            const confirmed = await showConfirmModal(
+                'Hapus Pesan?',
+                'Pesan akan ditarik dan tampil sebagai "Pesan telah dihapus" untuk semua orang.'
+            );
+            if (!confirmed) return;
+
+            target.message = '';
+            target.mediaUrl = '';
+            target.deleted = true;
+            saveLocal();
+            renderChatSidebar();
+            renderChatMessages();
+
+            await gasPost('update', 'Chats', { message: '__MSG_DELETED__', mediaUrl: '', deleted: true }, 'id', String(msgId));
+            showToast('Pesan telah dihapus.');
         }
 
         function renderChatMessages() {
-            const list = document.getElementById('chat-messages-list');
-            if (!list) return;
+            const listEl = document.getElementById('chat-messages-list');
+            if (!listEl) return;
             if (!currentChatRoom) {
-                document.getElementById('chat-empty-state')?.classList.remove('hidden');
-                document.getElementById('chat-active-header')?.classList.add('hidden');
-                list.classList.add('hidden');
-                document.getElementById('chat-input-form')?.classList.add('hidden');
+                listEl.innerHTML = '';
                 return;
             }
             const myId = String(currentUser?.id || currentUser?.studentId || currentUser?.username || '').trim();
-            const msgs = (db.chats || []).filter(m => String(m.room || 'Umum') === currentChatRoom);
+            const msgs = (db.chats || []).filter(m => String(m.room || 'Umum') === String(currentChatRoom));
+
             if (msgs.length === 0) {
-                list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Belum ada pesan di ruang ini. Mulai percakapan sekarang!</p>`;
+                listEl.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400">Belum ada pesan di ruang ini. Mulai obrolan sekarang!</div>`;
                 return;
             }
-            list.innerHTML = msgs.map(m => {
+
+            listEl.innerHTML = msgs.map(m => {
                 const isMe = myId && String(m.senderId || '').trim() === myId;
-                const mediaHtml = m.mediaUrl ? `<img src="${m.mediaUrl}" class="max-w-[240px] rounded-xl border border-slate-200 mt-1.5" onerror="this.style.display='none'">` : '';
+                const isDeleted = Boolean(m.deleted) || String(m.message || '') === '__MSG_DELETED__';
+                const safeId = String(m.id || '').replace(/'/g, "\\'");
+
+                if (isDeleted) {
+                    return `
+                        <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                            <span class="text-[10px] text-slate-400 mb-0.5 ${isMe ? 'mr-1' : 'ml-1'}">${m.senderName || 'Pengguna'} • ${m.timestamp || ''}</span>
+                            <div class="bg-slate-100 border border-slate-200 text-slate-400 italic text-xs px-3 py-2 rounded-2xl ${isMe ? 'rounded-tr-sm' : 'rounded-tl-sm'} max-w-[82%]">
+                                <i class="fa-solid fa-ban mr-1"></i>Pesan telah dihapus
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const mediaHtml = m.mediaUrl
+                    ? `<img src="${m.mediaUrl}" alt="Lampiran" class="max-w-[220px] rounded-xl mb-1.5 border ${isMe ? 'border-indigo-400' : 'border-slate-200'}">`
+                    : '';
+
                 return `
-                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-                        <div class="text-[10px] text-slate-400 mb-0.5 px-1">${m.senderName || 'Pengguna'} • ${m.senderRole || ''} ${m.timestamp ? '• ' + m.timestamp : ''}</div>
-                        <div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-xs shadow-2xs ${isMe ? 'bg-indigo-600 text-white rounded-tr-xs' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-xs'}">
-                            ${m.message ? `<div class="whitespace-pre-wrap break-words">${m.message}</div>` : ''}
-                            ${mediaHtml}
+                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} group">
+                        <span class="text-[10px] text-slate-400 mb-0.5 ${isMe ? 'mr-1' : 'ml-1'}">${isMe ? 'Anda' : (m.senderName || 'Pengguna')} • ${m.timestamp || ''}</span>
+                        <div class="flex items-end gap-1.5 ${isMe ? 'flex-row-reverse' : 'flex-row'} max-w-[85%]">
+                            <div class="${isMe ? 'bg-indigo-600 text-white rounded-tr-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-sm'} text-xs px-3 py-2 rounded-2xl shadow-2xs break-words">
+                                ${mediaHtml}
+                                ${m.message ? `<div>${m.message}</div>` : ''}
+                                ${m.edited ? `<div class="text-[9px] ${isMe ? 'text-indigo-200' : 'text-slate-400'} text-right mt-0.5">edit</div>` : ''}
+                            </div>
+                            ${isMe ? `
+                                <div class="flex items-center gap-1 opacity-70 hover:opacity-100 shrink-0">
+                                    <button type="button" onclick="startEditChat('${safeId}')" class="p-1 text-slate-400 hover:text-indigo-600" title="Edit pesan"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                                    <button type="button" onclick="deleteChatMessage('${safeId}')" class="p-1 text-slate-400 hover:text-rose-600" title="Hapus pesan"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                                </div>
+                            ` : ''}
                         </div>
                     </div>
                 `;
             }).join('');
-            list.scrollTop = list.scrollHeight;
-        }
 
-        function openNewChatModal() {
-            document.getElementById('new-chat-modal')?.classList.remove('hidden');
-            const inp = document.getElementById('new-chat-search');
-            if (inp) { inp.value = ''; inp.focus(); }
-        }
-
-        function closeNewChatModal() {
-            stopNewChatScanner();
-            document.getElementById('new-chat-modal')?.classList.add('hidden');
-        }
-
-        function openDirectChatByExactId(rawId) {
-            const targetId = String(rawId || '').trim();
-            if (!targetId) return false;
-            const st = (db.students || []).find(s => String(s.id || '').trim().toLowerCase() === targetId.toLowerCase() || String(s.nisn || '').trim().toLowerCase() === targetId.toLowerCase());
-            const tc = (db.teachers || []).find(t => String(t.id || '').trim().toLowerCase() === targetId.toLowerCase() || String(t.nip || '').trim().toLowerCase() === targetId.toLowerCase());
-            const target = st || tc;
-            if (!target) {
-                showToast(`ID "${targetId}" tidak ditemukan di data Siswa maupun Guru.`, false);
-                return false;
-            }
-            const resolvedId = String(st ? (st.id || st.nisn) : (tc.id || tc.nip)).trim();
-            const myId = String(currentUser?.id || currentUser?.studentId || currentUser?.username || 'guest').trim();
-            if (resolvedId === myId) {
-                showToast('Tidak dapat memulai chat dengan akun Anda sendiri.', false);
-                return false;
-            }
-            const roomId = buildDmRoomId(myId, resolvedId);
-            const roleLabel = st ? `Siswa ${st.className || ''}` : 'Guru';
-            closeNewChatModal();
-            openChatRoom(roomId, target.name || resolvedId, `${roleLabel} • ID: ${resolvedId}`, String(target.name || 'U').charAt(0).toUpperCase());
-            showToast(`Membuka chat pribadi dengan ${target.name || resolvedId}.`);
-            return true;
-        }
-
-        function handleStartChatById(e) {
-            e.preventDefault();
-            const val = document.getElementById('new-chat-search')?.value || '';
-            openDirectChatByExactId(val);
-        }
-
-        function toggleNewChatScanner() {
-            const wrapper = document.getElementById('new-chat-scanner-wrapper');
-            if (wrapper && wrapper.classList.contains('hidden')) startNewChatScanner();
-            else stopNewChatScanner();
-        }
-
-        function startNewChatScanner() {
-            const wrapper = document.getElementById('new-chat-scanner-wrapper');
-            if (typeof Html5Qrcode === 'undefined') {
-                showToast('Library scanner kamera gagal dimuat.', false);
-                return;
-            }
-            wrapper?.classList.remove('hidden');
-            newChatScanBusy = false;
-            if (!newChatScanner) newChatScanner = new Html5Qrcode('new-chat-qr-reader');
-            newChatScanner.start(
-                { facingMode: 'environment' },
-                { fps: 10, qrbox: { width: 220, height: 140 } },
-                (decodedText) => {
-                    if (newChatScanBusy) return;
-                    const code = String(decodedText || '').trim();
-                    if (!code) return;
-                    newChatScanBusy = true;
-                    stopNewChatScanner();
-                    openDirectChatByExactId(code);
-                },
-                () => {}
-            ).catch(() => {
-                showToast('Tidak dapat mengakses kamera.', false);
-                stopNewChatScanner();
-            });
-        }
-
-        function stopNewChatScanner() {
-            document.getElementById('new-chat-scanner-wrapper')?.classList.add('hidden');
-            if (newChatScanner && newChatScanner.isScanning) {
-                try { newChatScanner.stop().then(() => newChatScanner.clear()).catch(() => {}); } catch (e) {}
-            }
-            newChatScanBusy = false;
-        }
-
-        function handleChatImageSelect(e) {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                pendingChatImage = ev.target.result || '';
-                const prev = document.getElementById('chat-attachment-preview');
-                const img = document.getElementById('chat-attachment-img');
-                if (img) img.src = pendingChatImage;
-                prev?.classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function clearChatAttachment() {
-            pendingChatImage = '';
-            document.getElementById('chat-attachment-preview')?.classList.add('hidden');
-            const inp = document.getElementById('chat-file-input');
-            if (inp) inp.value = '';
-        }
-
-        function openChatCameraModal() {
-            showToast('Gunakan tombol kamera atau lampirkan gambar untuk mengirim foto.');
-        }
-
-        function closeChatCameraModal() {
-            if (chatCameraStream) {
-                chatCameraStream.getTracks().forEach(t => t.stop());
-                chatCameraStream = null;
-            }
-        }
-
-        function handleShareLocation() {
-            if (!navigator.geolocation) {
-                showToast('Browser tidak mendukung berbagi lokasi GPS.', false);
-                return;
-            }
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    const url = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
-                    const inp = document.getElementById('chat-message-input');
-                    if (inp) inp.value = `Lokasi saya: ${url}`;
-                },
-                () => showToast('Gagal mendapatkan lokasi GPS.', false)
-            );
+            listEl.scrollTop = listEl.scrollHeight;
         }
 
         async function handleSendChat(e) {
             e.preventDefault();
+            document.getElementById('chat-emoji-picker')?.classList.add('hidden');
             if (!currentChatRoom) {
                 showToast('Pilih ruang chat terlebih dahulu.', false);
                 return;
             }
             const inp = document.getElementById('chat-message-input');
             const text = String(inp?.value || '').trim();
+
+            if (editingChatId) {
+                if (!text) {
+                    showToast('Pesan tidak boleh kosong saat diedit.', false);
+                    return;
+                }
+                const target = (db.chats || []).find(m => String(m.id) === String(editingChatId));
+                if (target) {
+                    target.message = text;
+                    target.edited = true;
+                    saveLocal();
+                    renderChatSidebar();
+                    renderChatMessages();
+                    await gasPost('update', 'Chats', { message: text, edited: true }, 'id', String(editingChatId));
+                    showToast('Pesan berhasil diperbarui.');
+                }
+                if (inp) inp.value = '';
+                cancelEditChat();
+                return;
+            }
+
             if (!text && !pendingChatImage) return;
 
             const payload = {
@@ -4952,7 +5297,8 @@
             };
 
             if (!Array.isArray(db.chats)) db.chats = [];
-            db.chats.push(payload);
+            const optimisticMsg = { ...payload, _pending: true };
+            db.chats.push(optimisticMsg);
             saveLocal();
             if (inp) inp.value = '';
             clearChatAttachment();
@@ -4960,13 +5306,118 @@
             renderChatMessages();
 
             await gasPost('insert', 'Chats', payload);
+            optimisticMsg._pending = false;
+            scheduleNextChatSync(300);
+        }
+
+        function openNewChatModal() {
+            if (!currentUser) {
+                showToast('Silakan login terlebih dahulu untuk memulai chat baru.', false);
+                return;
+            }
+            const modal = document.getElementById('new-chat-modal');
+            const input = document.getElementById('new-chat-search');
+            if (input) input.value = '';
+            if (modal) modal.classList.remove('hidden');
+            setTimeout(() => input?.focus(), 100);
+        }
+
+        function closeNewChatModal() {
+            stopNewChatScanner();
+            const modal = document.getElementById('new-chat-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function handleStartChatById(e) {
+            e.preventDefault();
+            const targetId = String(document.getElementById('new-chat-search')?.value || '').trim();
+            if (!targetId) {
+                showToast('Masukkan ID Siswa atau ID Guru terlebih dahulu.', false);
+                return;
+            }
+            const myId = String(currentUser?.id || currentUser?.studentId || currentUser?.username || '').trim();
+            if (myId && targetId.toLowerCase() === myId.toLowerCase()) {
+                showToast('Anda tidak dapat memulai chat pribadi dengan diri sendiri.', false);
+                return;
+            }
+
+            const st = (db.students || []).find(s =>
+                String(s.id || '').trim().toLowerCase() === targetId.toLowerCase() ||
+                String(s.nisn || '').trim().toLowerCase() === targetId.toLowerCase()
+            );
+            const tc = (db.teachers || []).find(t =>
+                String(t.id || '').trim().toLowerCase() === targetId.toLowerCase() ||
+                String(t.nip || '').trim().toLowerCase() === targetId.toLowerCase()
+            );
+
+            if (!st && !tc) {
+                showToast(`ID "${targetId}" tidak ditemukan di data Siswa maupun Guru.`, false);
+                return;
+            }
+
+            const resolvedId = String(st ? (st.id || st.nisn) : (tc.id || tc.nip)).trim();
+            const resolvedName = String(st ? st.name : tc.name || resolvedId).trim();
+            const resolvedRole = st ? `Siswa ${st.className || ''}`.trim() : 'Guru';
+            const roomId = buildDmRoomId(myId, resolvedId);
+            const avatar = resolvedName.charAt(0).toUpperCase() || 'U';
+
+            closeNewChatModal();
+            openChatRoom(roomId, resolvedName, `${resolvedRole} • ID: ${resolvedId}`, avatar);
+            showToast(`Percakapan dengan ${resolvedName} siap dimulai!`);
+        }
+
+        function toggleNewChatScanner() {
+            const wrapper = document.getElementById('new-chat-scanner-wrapper');
+            if (wrapper && wrapper.classList.contains('hidden')) {
+                if (typeof Html5Qrcode === 'undefined') {
+                    showToast('Library scanner kamera gagal dimuat. Pastikan koneksi internet aktif.', false);
+                    return;
+                }
+                wrapper.classList.remove('hidden');
+                newChatScanBusy = false;
+                if (!newChatScanner) {
+                    newChatScanner = new Html5Qrcode('new-chat-qr-reader');
+                }
+                newChatScanner.start(
+                    { facingMode: 'environment' },
+                    { fps: 10, qrbox: { width: 220, height: 140 } },
+                    (decodedText) => {
+                        if (newChatScanBusy) return;
+                        const code = String(decodedText || '').trim();
+                        if (!code) return;
+                        newChatScanBusy = true;
+                        const input = document.getElementById('new-chat-search');
+                        if (input) input.value = code;
+                        stopNewChatScanner();
+                        handleStartChatById({ preventDefault() {} });
+                    },
+                    () => {}
+                ).catch((err) => {
+                    console.error('New chat scanner error:', err);
+                    showToast('Tidak dapat mengakses kamera. Pastikan izin kamera diaktifkan.', false);
+                    stopNewChatScanner();
+                });
+            } else {
+                stopNewChatScanner();
+            }
+        }
+
+        function stopNewChatScanner() {
+            const wrapper = document.getElementById('new-chat-scanner-wrapper');
+            if (wrapper) wrapper.classList.add('hidden');
+            if (newChatScanner && newChatScanner.isScanning) {
+                try {
+                    newChatScanner.stop().then(() => newChatScanner.clear()).catch(() => {});
+                } catch (e) {}
+            }
+            newChatScanBusy = false;
         }
 
         // ================= INIT =================
         window.onload = function () {
             updateHeaderUser();
             openSection('home');
-            syncAllFromSheetBest(false);
+            syncAllFromSheetBest(true);
 
             // Auto-sync latar belakang setiap 60 detik agar hemat kuota API SheetBest
             syncIntervalId = setInterval(() => {
@@ -4975,12 +5426,20 @@
                 }
             }, 60000);
 
+            // Fast-polling adaptif khusus Chat setiap 1,5 detik saat halaman Chat terbuka
+            scheduleNextChatSync(1500);
+
             // Otomatis sinkronkan saat pengguna kembali membuka tab browser ini
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden && !isExamRunning && !quotaExceeded) {
                     syncAllFromSheetBest(true);
                 }
             });
+
+            // Registrasi Service Worker untuk PWA (Android & iPhone)
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            }
         };
     </script>
 </body>
