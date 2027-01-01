@@ -51,6 +51,29 @@
     <!-- Toast Notification -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
+    <!-- Modal Konfirmasi Kustom (Hapus Data & Keluar Aplikasi) -->
+    <div id="confirm-modal" class="fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 p-5 space-y-4 fade-in">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                    <h3 id="confirm-modal-title" class="text-sm font-bold text-slate-800">Konfirmasi</h3>
+                    <p id="confirm-modal-message" class="text-xs text-slate-500 mt-1 leading-relaxed">Apakah Anda yakin?</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="closeConfirmModal(false)" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                    Batal
+                </button>
+                <button type="button" id="confirm-modal-ok-btn" onclick="closeConfirmModal(true)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Floating Chat Button (Dinamis mengikuti scroll halaman) -->
     <button id="floating-chat-btn" type="button" onclick="openRolePortal('chat')" title="Buka Chat & Ruang Sosial"
         class="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-40 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white shadow-xl shadow-indigo-500/35 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 ring-4 ring-white/80">
@@ -1948,15 +1971,21 @@
                     return;
                 }
                 openSection('chat');
-            } else {
-                openSection('home');
             }
         }
 
-        function openSection(sectionId) {
+        function openSection(sectionId, fromHistory = false) {
             document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById('section-' + sectionId);
             if (target) target.classList.remove('hidden');
+
+            // Simpan riwayat navigasi agar tombol Back di HP kembali ke halaman sebelumnya
+            if (!fromHistory && window.history && window.history.pushState) {
+                const curState = window.history.state;
+                if (!curState || curState.section !== sectionId || curState.chatRoomOpen) {
+                    window.history.pushState({ section: sectionId, chatRoomOpen: false }, '', `#${sectionId}`);
+                }
+            }
 
             const titles = {
                 'home': 'Beranda & Berita Sekolah',
@@ -5066,6 +5095,12 @@
                 convPanel.classList.remove('hidden');
                 convPanel.classList.add('flex', 'fixed', 'inset-0', 'z-50', 'h-[100dvh]', 'w-full', 'md:static', 'md:z-auto', 'md:h-auto', 'md:w-auto');
             }
+            if (window.innerWidth < 768 && window.history && window.history.pushState) {
+                const curState = window.history.state;
+                if (!curState || !curState.chatRoomOpen) {
+                    window.history.pushState({ section: 'chat', chatRoomOpen: true }, '', '#chat-room');
+                }
+            }
             document.getElementById('chat-empty-state')?.classList.add('hidden');
             document.getElementById('chat-active-header')?.classList.remove('hidden');
             document.getElementById('chat-messages-list')?.classList.remove('hidden');
@@ -5414,10 +5449,46 @@
         }
 
         // ================= INIT =================
+        let allowAppExit = false;
+
         window.onload = function () {
             updateHeaderUser();
-            openSection('home');
+            if (window.history && window.history.replaceState && window.history.pushState) {
+                // Pasang guard state di belakang #home agar tombol Back di Home memicu popstate
+                window.history.replaceState({ section: 'exit-guard', chatRoomOpen: false }, '', '#exit');
+                window.history.pushState({ section: 'home', chatRoomOpen: false }, '', '#home');
+            }
+            openSection('home', true);
             syncAllFromSheetBest(true);
+
+            // Tangani tombol Kembali (Back) bawaan HP agar kembali ke halaman sebelumnya
+            window.addEventListener('popstate', async (event) => {
+                if (allowAppExit) return;
+
+                const convPanel = document.getElementById('chat-conversation-panel');
+                const isMobileChatOpen = window.innerWidth < 768 && convPanel && convPanel.classList.contains('fixed');
+                if (isMobileChatOpen) {
+                    closeChatRoomMobile();
+                    return;
+                }
+
+                const targetSection = event.state?.section;
+                if (targetSection === 'exit-guard' || !targetSection) {
+                    // Tahan di halaman home sambil menunggu konfirmasi user
+                    window.history.pushState({ section: 'home', chatRoomOpen: false }, '', '#home');
+                    const confirmed = await showConfirmModal(
+                        'Keluar Aplikasi?',
+                        'Anda yakin ingin keluar dari SmakreHub?'
+                    );
+                    if (confirmed) {
+                        allowAppExit = true;
+                        window.history.go(-2);
+                    }
+                    return;
+                }
+
+                openSection(targetSection, true);
+            });
 
             // Auto-sync latar belakang setiap 60 detik agar hemat kuota API SheetBest
             syncIntervalId = setInterval(() => {
