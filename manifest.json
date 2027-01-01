@@ -1,0 +1,22 @@
+{
+  "name": "SmakreHub — Portal Digital Sekolah",
+  "short_name": "SmakreHub",
+  "description": "Portal terpadu absensi digital siswa, monitoring orang tua, ujian online, dan chat sekolah.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://res.cloudinary.com/xim4yesi/image/upload/v1782966675/Bulk_1_Selamat_Menerima_Pangkat_Sidi_Baru_1_1_1_cptnqv.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://res.cloudinary.com/xim4yesi/image/upload/v1782966675/Bulk_1_Selamat_Menerima_Pangkat_Sidi_Baru_1_1_1_cptnqv.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
